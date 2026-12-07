@@ -32,13 +32,13 @@
     a { color: #fff; text-decoration: none; }
     a:hover { text-decoration: underline; }
 
-    /* Header */
     header {
-      position: fixed;
+      position: absolute;
       top: 0; left: 0;
-      width: 100%;
+      width: auto;
       z-index: 100;
       pointer-events: none;
+      text-shadow: 0 0 9px #000;
     }
     header a, header ul { pointer-events: auto; }
 
@@ -57,19 +57,11 @@
     }
     #places li { text-indent: 1em; }
 
-    /* Hero – always full viewport */
     .hero {
       position: relative;
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
-    }
-    .hero img {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
     }
     .hero .textbox {
       position: absolute;
@@ -112,12 +104,14 @@
       max-width: 680px;
       text-align: left;
     }
+
     #content-inner img {
       display: inline;
       width: 200px;
       float:left;
       padding: 10px;
     }
+
     #content-inner .pagetitle {
       text-align: center;
       margin-bottom: 2.2rem;
@@ -159,7 +153,6 @@
 
     #content-inner a { text-decoration: underline; text-underline-offset: 3px; }
 
-    /* Stats / columns (kept for other pages) */
     .stats {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -185,6 +178,85 @@
       .nakweni_villa .stats { grid-template-columns: 1fr 1fr; }
       #places { width: 200px; font-size: 14px; }
     }
+
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hero-slides .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+    .hero-slides .slide.active { opacity: 1; }
+    .hero-slides .slide img,
+    .hero-slides .slide video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-sentinel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .hero-dots.hide { visibility: hidden; }
+
+    .hero-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 3;
+    }
+    .hero-dots button {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .hero-dots button.active { background: #fff; }
+
+    .hero-dots .hero-toggle {
+      width: 26px;
+      height: 26px;
+      margin-left: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      padding: 0;
+    }
+    .hero-dots .hero-toggle:hover { background: rgba(0,0,0,0.55); }
+    .hero-dots .hero-toggle svg { width: 12px; height: 12px; fill: currentColor; display: block; }
+    .hero-dots .hero-toggle .icon-play  { display: none; }
+    .hero-dots .hero-toggle.paused .icon-play  { display: block; }
+    .hero-dots .hero-toggle.paused .icon-pause { display: none; }
   </style>
 </head>
 <body>
@@ -208,7 +280,9 @@
   </header>
 
   <section class="hero">
-    <img id="hero-img" src="assets/wide/beach00007.jpeg" alt="" fetchpriority="high">
+    <div class="hero-slides" id="heroSlides"></div>
+    <div class="hero-dots" id="heroDots"></div>
+    <div class="hero-sentinel" id="heroSentinel"></div>
     <div class="textbox">
       <h1 id="hero-title">Gaia Exclusive</h1>
       <h2 id="hero-subtitle">Private Villas & Lodges</h2>
@@ -221,24 +295,214 @@
 
   <script src="js/marked.js" defer></script>
   <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    (function () {
+      const slidesEl = document.getElementById('heroSlides');
+      const dotsEl   = document.getElementById('heroDots');
+
+      let slides     = [];
+      let dots       = [];
+      let current    = 0;
+      let timer      = null;
+      let inView     = true;
+      let tabVisible = !document.hidden;
+      let userPaused = false;
+      const INTERVAL = 6000;
+
+      function buildSlideshow(items) {
+        slidesEl.innerHTML = '';
+        dotsEl.innerHTML   = '';
+        slides = [];
+        dots   = [];
+        current = 0;
+        if (timer) { clearInterval(timer); timer = null; }
+
+        if (!items || !items.length) return;
+
+        items.forEach((item, i) => {
+          const slide = document.createElement('div');
+          slide.className = 'slide' + (i === 0 ? ' active' : '');
+
+          if (item.type === 'video') {
+            const video = document.createElement('video');
+            video.src = item.src;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.autoplay = true;
+            video.setAttribute('muted', '');
+            if (i !== 0) video.pause();
+            slide.appendChild(video);
+          } else {
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = item.alt || '';
+            img.loading = i === 0 ? 'eager' : 'lazy';
+            slide.appendChild(img);
+          }
+
+          slidesEl.appendChild(slide);
+          slides.push(slide);
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+          if (i === 0) dot.classList.add('active');
+          dot.addEventListener('click', () => goTo(i));
+          dotsEl.appendChild(dot);
+          dots.push(dot);
+        });
+
+        if (items.length < 2) {
+          dotsEl.classList = 'hero-dots hide';
+        } else {
+          dotsEl.classList = 'hero-dots';
+        }
+
+        if (items.length > 1) {
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'hero-toggle';
+          toggleBtn.setAttribute('aria-label', 'Pause slideshow');
+          toggleBtn.innerHTML = `
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"/>
+              <rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          `;
+          toggleBtn.addEventListener('click', () => setPaused(!userPaused));
+          dotsEl.appendChild(toggleBtn);
+          dotsEl._toggle = toggleBtn;
+        } else {
+          dotsEl._toggle = null;
+        }
+
+        updateToggleUI();
+        playActiveMedia(0);
+        restartTimer();
+      }
+
+      function updateToggleUI() {
+        const t = dotsEl._toggle;
+        if (!t) return;
+        t.classList.toggle('paused', userPaused);
+        t.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+      }
+
+      function playActiveMedia(index) {
+        slides.forEach((slide, i) => {
+          const v = slide.querySelector('video');
+          if (!v) return;
+          if (i === index && !userPaused && inView && tabVisible) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      }
+
+      function pauseAllMedia() {
+        slides.forEach(s => { const v = s.querySelector('video'); if (v) v.pause(); });
+      }
+
+      function shouldBePlaying() {
+        return !userPaused && inView && tabVisible && slides.length > 1;
+      }
+
+      function goTo(index) {
+        if (!slides.length) return;
+        const total = slides.length;
+        const next  = ((index % total) + total) % total;
+
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        current = next;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+
+        slides.forEach((slide, i) => {
+          const v = slide.querySelector('video');
+          if (!v) return;
+          if (i === current && !userPaused && inView && tabVisible) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+
+        restartTimer();
+      }
+
+      function advance() { goTo(current + 1); }
+
+      function restartTimer() {
+        if (timer) clearInterval(timer);
+        timer = null;
+        if (slides.length > 1 && shouldBePlaying()) {
+          timer = setInterval(advance, INTERVAL);
+        }
+      }
+
+      function setPaused(next) {
+        if (userPaused === next) return;
+        userPaused = next;
+        updateToggleUI();
+        if (userPaused) {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        } else {
+          playActiveMedia(current);
+          restartTimer();
+        }
+      }
+
+      window.pauseHero = () => setPaused(true);
+      window.playHero  = () => setPaused(false);
+
+      const sentinel = document.getElementById('heroSentinel');
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        document.body.classList.toggle('hero-out', !inView);
+        if (inView) { playActiveMedia(current); restartTimer(); }
+        else {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        }
+      }, { root: null, threshold: 0, rootMargin: '0px 0px -1px 0px' }).observe(sentinel);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        if (!tabVisible) {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        } else if (inView) {
+          playActiveMedia(current);
+          restartTimer();
+        }
+      });
+
+      window.rebuildHeroSlideshow = buildSlideshow;
+    })();
+
     const cache = {};
     const body = document.body;
     const contentEl = document.getElementById('content');
     const inner = document.getElementById('content-inner');
     const heroTitle = document.getElementById('hero-title');
     const heroSubtitle = document.getElementById('hero-subtitle');
-    const heroImg = document.getElementById('hero-img');
 
     function hasSubstantialContent(html) {
       const temp = document.createElement('div');
       temp.innerHTML = html;
-
-
       const title = temp.querySelector('.pagetitle');
       if (title) title.remove();
-
       const text = (temp.textContent || '').replace(/\s+/g, ' ').trim();
-
       return text.length > 120;
     }
 
@@ -264,11 +528,18 @@
           ? marked.parse(bodyMd)
           : marked(bodyMd);
 
+        const imageField = meta.image || '';
+        const imageList = imageField
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(src => ({ src, type: 'image' }));
+
         return (cache[page] = {
           html,
           title: meta.title || page,
           subtitle: meta.subtitle || '',
-          image: meta.image || '',
+          imageList,
           alt: meta.alt || '',
           substantial: hasSubstantialContent(html)
         });
@@ -280,7 +551,7 @@
           html: fallback,
           title: '404',
           subtitle: '',
-          image: '',
+          imageList: [],
           alt: '',
           substantial: true
         });
@@ -292,11 +563,11 @@
 
       heroTitle.textContent = data.title;
       heroSubtitle.textContent = data.subtitle;
-      if (data.image) {
-        heroImg.src = data.image;
-        heroImg.alt = data.alt || data.title;
-      }
       body.className = page;
+
+      if (typeof window.rebuildHeroSlideshow === 'function') {
+        window.rebuildHeroSlideshow(data.imageList || []);
+      }
 
       if (data.substantial) {
         inner.innerHTML = data.html;
@@ -320,8 +591,8 @@
       show(location.hash.slice(2) || 'home', false);
     });
 
-    // Start
     show(location.hash.slice(2) || 'home', false);
+  });
   </script>
 </body>
 </html>
