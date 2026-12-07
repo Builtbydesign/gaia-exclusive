@@ -1,7 +1,7 @@
 ---
 title: Beach Under Canvas
 subtitle: Pangani, Indian Ocean
-image: assets/wide/beach00007.jpeg
+image: assets/swahili_villa/1.jpg
 ---
 
 <div class="pagetitle">
