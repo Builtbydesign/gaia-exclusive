@@ -41,6 +41,7 @@ A wide veranda wraps around a **four-edge infinity pool**, surrounded on every s
 - **Night game drive** · 250 / vehicle + 30 pp — In the wildlife management areas
 - **Guided bush walk** · 20 pp — Straight from the villa
 
+## [Horse Back Safaris](https://gaia-exclusive.com/#!horseriding)
 
 ## Rate
 
