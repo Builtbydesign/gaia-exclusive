@@ -52,3 +52,5 @@ Full board with drinks (top-shelf spirits on request at extra cost) · private c
 
 Fort Ikoma airstrip 15 min, outside the park · Seronera airstrip 45 min, inside the Serengeti · transfers on request
 
+
+[![ikoma house](https://gaia-exclusive.com/assets/ikoma_house/square/2.jpeg)](https://gaia-exclusive.com/flipbook.html#ikoma_pics)
