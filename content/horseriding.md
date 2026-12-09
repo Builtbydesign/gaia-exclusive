@@ -1,7 +1,7 @@
 ---
 title: Horseriding
 subtitle: Serengeti Private Villa
-image: assets/wide/beach00006.jpeg
+image: assets/horse_riding/wide.jpeg, assets/horse_riding/wide2.jpeg, assets/horse_riding/wide3.jpeg, assets/horse_riding/wide4.jpeg
 ---
 
 
@@ -60,6 +60,7 @@ Five minutes from the Ikoma entrance gate, **Nakweni Porini** rides the wildlife
 
 ## Stay At Ikoma House
 A Gaia Exclusive villa on 20 private, rewilded acres bordering Serengeti National Park. Sleeps 8, full board, four-edge infinity pool – and its own stable of six horses, so you ride straight from the door.
+
 
 
 [![horse riding](https://gaia-exclusive.com/assets/horse_riding/square/6.jpeg)](https://gaia-exclusive.com/flipbook.html#horseriding_pics)
