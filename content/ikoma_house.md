@@ -1,7 +1,7 @@
 ---
 title: Ikoma House
 subtitle: Serengeti National Park boundary
-image: assets/ikoma/1.jpeg, assets/ikoma/2.jpeg, assets/ikoma/3.jpeg, assets/ikoma/4.jpeg, assets/ikoma/5.jpeg, assets/ikoma/6.jpeg, assets/ikoma/7.jpeg, assets/ikoma/8.jpeg, assets/ikoma/9.jpeg, assets/ikoma/10.jpeg 
+image: assets/ikoma_house/1.jpeg, assets/ikoma_house/2.jpeg, assets/ikoma_house/3.jpeg, assets/ikoma_house/4.jpeg, assets/ikoma_house/5.jpeg, assets/ikoma_house/6.jpeg, assets/ikoma_house/7.jpeg
 ---
 
 <div class="pagetitle">
