@@ -1,7 +1,7 @@
 ---
 title: The Fort, Arusha
 subtitle: Boutique Lodge
-image: assets/wide/beach00006.jpeg
+image: assets/fort/meru.jpg
 ---
 
 <div class="pagetitle">
