@@ -1,7 +1,7 @@
 ---
 title: Beach Under Canvas
 subtitle: Pangani, Indian Ocean
-image: assets/swahili_villa/1.jpg, assets/swahili_villa/2.jpg, assets/swahili_villa/3.jpg, assets/swahili_villa/4.jpg, assets/swahili_villa/5.jpg, assets/swahili_villa/6.jpg, assets/swahili_villa/7.jpg, assets/swahili_villa/8.jpg, assets/swahili_villa/9.jpg 
+image:  assets/camp/1.jpeg, assets/camp/2.jpeg, assets/camp/3.jpeg, assets/camp/4.jpeg, assets/camp/5.jpeg, assets/camp/6.jpeg, assets/camp/7.jpeg, assets/camp/8.jpeg, assets/camp/9.jpeg, assets/camp/10.jpeg
 ---
 
 <div class="pagetitle">
