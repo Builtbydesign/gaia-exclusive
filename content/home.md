@@ -1,6 +1,6 @@
 ---
 title: Gaia Exclusive
-subtitle: Private Villas & Lodges
+subtitle: Private Villas
 image: assets/blank.jpg
 ---
 
