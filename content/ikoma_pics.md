@@ -9,5 +9,5 @@ photos:
   - 5.jpeg
   - 6.jpeg
   - 7.jpeg
-  - 8.jpegs
+  - 8.jpeg
 ---
