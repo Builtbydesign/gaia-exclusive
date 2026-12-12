@@ -5,7 +5,7 @@ image: assets/blank.jpg
 ---
 
 <div class="pagetitle">
-  <p>- A SMALL COLLECTION -</p>
+  <p>- COLLECTION -</p>
   <h1><b>Gaia</b> Exclusive</h1>
   <p>Private high-end villas and lodges in Tanzania</p>
 </div>
