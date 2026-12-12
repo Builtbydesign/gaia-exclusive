@@ -1,7 +1,7 @@
 ---
 title: Gaia Exclusive
 subtitle: Private Villas & Lodges
-image: assets/wide/beach00007.jpeg
+image: assets/blank.jpg
 ---
 
 <div class="pagetitle">
