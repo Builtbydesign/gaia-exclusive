@@ -63,27 +63,39 @@
       height: 100dvh;
       overflow: hidden;
     }
-    .hero .textbox {
-      position: absolute;
-      right: 48px;
-      bottom: 64px;
+    .textbox {
+      display: block;
+      height: auto;
+      padding: 8px 20px 20px;
       color: #fff;
       text-shadow: 0 2px 8px rgba(0,0,0,.65);
       z-index: 2;
-      max-width: 380px;
+/*      background: rgba(0, 0, 0, 0.3);*/
     }
-    .hero .textbox h1 {
+    .textbox h1 {
       margin: 0 0 6px;
       font-size: clamp(1.6rem, 4vw, 2.1rem);
       font-weight: 400;
+      text-indent: 14px;
     }
-    .hero .textbox h2 {
+    .textbox h2 {
       margin: 0;
       font-size: .9rem;
       letter-spacing: .14em;
       text-transform: uppercase;
       opacity: .85;
+      text-indent: 14px;
     }
+
+    .textbox ul {
+      margin: 20px 0 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 15px;
+      line-height: 1.65;
+      width: 240px;
+    }
+    .textbox ul li { text-indent: 1em; }
 
     .content {
       display: none;
@@ -172,12 +184,12 @@
     }
     .cols h2 { margin-top: 0; }
 
-    @media (max-width: 700px) {
+/*    @media (max-width: 700px) {
       .hero .textbox { right: 24px; bottom: 48px; }
       .cols { grid-template-columns: 1fr; }
       .nakweni_villa .stats { grid-template-columns: 1fr 1fr; }
       #places { width: 200px; font-size: 14px; }
-    }
+    }*/
 
     .hero-slides {
       position: absolute;
@@ -277,20 +289,22 @@
       <li><a href="#!rubondo_island">Rubondo Island Villa</a></li>
       <li><a href="#!pangani_beach">Beach Under Canvas</a></li>
     </ul>
+
+    <div class="textbox">
+      <h1 id="hero-title">Gaia Exclusive</h1>
+      <h2 id="hero-subtitle">Private Villas &amp; Lodges</h2>
+      <ul id="subnav">
+        <li><a href="#!about_ikoma_house">about</a></li>
+        <li><a href="#!horseriding">activities</a></li>
+      </ul>
+    </div>
+
   </header>
 
   <section class="hero">
     <div class="hero-slides" id="heroSlides"></div>
     <div class="hero-dots" id="heroDots"></div>
     <div class="hero-sentinel" id="heroSentinel"></div>
-    <div class="textbox">
-      <h1 id="hero-title">Gaia Exclusive</h1>
-      <h2 id="hero-subtitle">Private Villas & Lodges</h2>
-      <ul>
-        <li>about</li>
-        <li>activities</li>
-      </ul>
-    </div>
   </section>
 
   <section class="content" id="content">
@@ -500,6 +514,21 @@
     const inner = document.getElementById('content-inner');
     const heroTitle = document.getElementById('hero-title');
     const heroSubtitle = document.getElementById('hero-subtitle');
+    const subnavEl = document.getElementById('subnav');
+
+    // ---- NEW: derive sub-nav links from the page slug ----
+    // Convention: every place <page> has pages about_<page> and <page>_activities.
+    // When you're already on an about_/activities page, keep the sub-nav pointing
+    // at the same place so the user can switch between them.
+    function subnavFor(page) {
+      const base = page
+        .replace(/^about_/, '')
+        .replace(/_activities$/, '');
+      return {
+        about:      'about_' + base,
+        activities: base + '_activities'
+      };
+    }
 
     function hasSubstantialContent(html) {
       const temp = document.createElement('div');
@@ -545,6 +574,7 @@
           subtitle: meta.subtitle || '',
           imageList,
           alt: meta.alt || '',
+          meta, // expose front-matter so show() can override sub-nav if desired
           substantial: hasSubstantialContent(html)
         });
       } catch {
@@ -557,6 +587,7 @@
           subtitle: '',
           imageList: [],
           alt: '',
+          meta: {},
           substantial: true
         });
       }
@@ -568,6 +599,18 @@
       heroTitle.textContent = data.title;
       heroSubtitle.textContent = data.subtitle;
       body.className = page;
+
+      // ---- NEW: render the per-place sub-nav (about / activities) ----
+      // Prefer explicit front-matter keys, fall back to slug convention.
+      const base = page.replace(/^about_/, '').replace(/_activities$/, '');
+      const nav = {
+        about:      data.meta?.about      || subnavFor(base).about,
+        activities: data.meta?.activities || subnavFor(base).activities
+      };
+      subnavEl.innerHTML = `
+        <li><a href="#!${nav.about}">about</a></li>
+        <li><a href="#!${nav.activities}">activities</a></li>
+      `;
 
       if (typeof window.rebuildHeroSlideshow === 'function') {
         window.rebuildHeroSlideshow(data.imageList || []);
