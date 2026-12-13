@@ -515,7 +515,7 @@
       subnavEl.innerHTML = aboutLi + actLi;
       subnavEl.style.display = (meta.type === 'place' && (nav.about || nav.activities)) ? '' : 'none';
 
-      if (typeof window.rebuildHeroSlideshow === 'function') {
+      if (push && typeof window.rebuildHeroSlideshow === 'function') {
         window.rebuildHeroSlideshow(data.imageList || []);
       }
 
