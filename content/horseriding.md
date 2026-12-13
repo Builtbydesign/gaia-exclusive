@@ -1,7 +1,7 @@
 ---
 title: Horseriding
 subtitle: Serengeti Private Villa
-image: assets/horse_riding/wide2.jpeg, assets/horse_riding/wide3.jpeg, assets/horse_riding/wide4.jpeg
+image: assets/horse_riding/wide3.jpeg, assets/horse_riding/wide2.jpeg, assets/horse_riding/wide4.jpeg
 ---
 
 
