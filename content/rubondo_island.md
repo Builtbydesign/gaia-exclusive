@@ -1,6 +1,7 @@
 ---
 title: Rubondo Island Villa 
 subtitle: Private Island, Lake Victoria 
+type: place
 image: assets/robondo/1.jpg, assets/robondo/2.jpg, assets/robondo/3.jpg, assets/robondo/4.jpg, assets/robondo/5.jpg, assets/robondo/6.jpg, assets/robondo/7.jpg
 ---
 
