@@ -7,7 +7,8 @@ image: assets/robondo/1.jpg, assets/robondo/2.jpg, assets/robondo/3.jpg, assets/
 
 <div class="pagetitle">
 <p>- A GAIA EXCLUSIVE VILLA -</p>
-<h1><b>Rubondo</b> Island</h1>
+<h1>Lost Horizons</h1>
+<h2>Rubondo Island Villa</h2>
 <p>PRIVATE VILLA · LAKE VICTORIA</p>
 </div>
 
