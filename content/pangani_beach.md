@@ -1,6 +1,7 @@
 ---
 title: Beach Under Canvas
 subtitle: Pangani, Indian Ocean
+type: place
 image:  assets/under_canvas/1.jpeg, assets/under_canvas/2.jpeg, assets/under_canvas/3.jpeg, assets/under_canvas/4.jpeg, assets/under_canvas/5.jpeg, assets/under_canvas/6.jpeg, assets/under_canvas/7.jpeg, assets/under_canvas/9.jpeg, assets/under_canvas/10.jpeg, assets/under_canvas/11.jpeg  
 ---
 
