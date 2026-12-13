@@ -1,6 +1,8 @@
 ---
 title: Ikoma House
 subtitle: Serengeti National Park
+about: about_ikoma
+activities: horseriding
 image: assets/ikoma_house/1.jpeg, assets/ikoma_house/2.jpeg, assets/ikoma_house/3.jpeg, assets/ikoma_house/4.jpeg, assets/ikoma_house/5.jpeg, assets/ikoma_house/6.jpeg, assets/ikoma_house/7.jpeg, assets/ikoma_house/8.jpeg, assets/ikoma_house/9.jpeg, assets/ikoma_house/10.jpeg, assets/ikoma_house/11.jpeg
 ---
 
