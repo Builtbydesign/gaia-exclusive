@@ -36,7 +36,7 @@ A wide veranda wraps around a **four-edge infinity pool**, surrounded on every s
 
 ## Experiences · Book Separately · USD
 
-- **Horse riding, 2 hours** · 170 pp — Ride among the wildlife on the Serengeti border
+- **Horse riding, 3 hours** · 170 pp — Ride among the wildlife on the Serengeti border
 - **Horse riding, half day** · 275 pp — Includes a bush breakfast
 - **Horse riding, full day** · 480 pp — Bush breakfast, late snack and drinks
 - **Serengeti game drive, full day** · 350 pp — Packed lunch, park fees included
