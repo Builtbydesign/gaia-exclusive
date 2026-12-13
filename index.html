@@ -59,7 +59,6 @@
 
     [hidden] { display: none !important; }
 
-    /* ——— Header ——— */
     header {
       position: absolute;
       top: 0; left: 0;
@@ -71,7 +70,6 @@
     header ul,
     header .textbox { pointer-events: auto; }
 
-    /* readability over bright hero images */
     .hero::before {
       content: '';
       position: absolute;
@@ -120,7 +118,6 @@
     }
     .textbox .nav-list { margin-top: 12px; padding-left: 0; }
 
-    /* ——— Hero ——— */
     .hero {
       position: relative;
       height: 100vh;
@@ -202,7 +199,6 @@
     .hero-dots .hero-toggle.paused .icon-play { display: block; }
     .hero-dots .hero-toggle.paused .icon-pause { display: none; }
 
-    /* ——— Content ——— */
     .content {
       position: relative;
       z-index: 10;
@@ -389,7 +385,6 @@
 
     const cache = new Map();
 
-    // ——— Slideshow ———
     function clearTimer() {
       if (state.timer) {
         clearInterval(state.timer);
@@ -476,7 +471,6 @@
       const list = Array.isArray(items) ? items : [];
       const key = list.map(i => i.src).join('|');
 
-      // Skip rebuild only if identical set (avoids flicker on same-page reveal)
       if (key && key === state.lastImageKey && state.slides.length === list.length) {
         restartTimer();
         return;
@@ -560,7 +554,6 @@
     window.playHero = () => setPaused(false);
     window.rebuildHeroSlideshow = buildSlideshow;
 
-    // Keyboard: left/right when hero in view and not typing in a field
     document.addEventListener('keydown', e => {
       if (!state.inView || state.slides.length < 2) return;
       if (e.target.closest('input, textarea, select, [contenteditable]')) return;
@@ -568,7 +561,6 @@
       else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(state.current - 1); }
     });
 
-    // Swipe on hero
     (() => {
       let x0 = null;
       const threshold = 40;
@@ -585,7 +577,6 @@
       }, { passive: true });
     })();
 
-    // Visibility
     new IntersectionObserver(([entry]) => {
       state.inView = entry.isIntersecting;
       body.classList.toggle('hero-out', !state.inView);
@@ -610,7 +601,6 @@
       }
     });
 
-    // ——— Parsing ———
     function parseFrontMatter(raw) {
       const meta = Object.create(null);
       const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
@@ -679,7 +669,6 @@
       }
     }
 
-    // ——— Sub-nav / places ———
     function resolveSubnav(page, meta, placeMeta) {
       const pm = placeMeta || {};
       if (meta.type === 'place') {
@@ -722,10 +711,8 @@
         : 'gaia · exclusive';
     }
 
-    // ——— Content ———
     function revealContent(html, open) {
       if (open) {
-        // Always refresh HTML so about ↔ activities swaps correctly
         inner.innerHTML = html;
         inner.querySelectorAll('img').forEach(img => {
           if (img.getAttribute('align') === 'left' && !img.classList.contains('float-left')) {
@@ -758,7 +745,6 @@
       });
     }
 
-    // ——— Main show ———
     async function show(page, {
       push = true,
       scroll = false,
@@ -778,12 +764,10 @@
         placeMeta = (await load(meta.place)).meta || {};
       }
 
-      // Subnav is for place context (place page itself, or about/activities under a place)
       const inPlaceContext = meta.type === 'place' || Boolean(meta.place || placeMeta);
       renderSubnav(resolveSubnav(page, meta, placeMeta), inPlaceContext);
       markActivePlace(page, meta);
 
-      // Always keep hero media in sync with the page
       buildSlideshow(data.imageList);
 
       const textLen = data.html
@@ -799,7 +783,6 @@
       if (scroll && open) scrollToContent();
     }
 
-    // ——— Routing ———
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href^="#!"]');
       if (!link) return;
@@ -809,7 +792,6 @@
       const label = link.textContent.trim().toLowerCase();
       const wantsBody = label === 'about' || label === 'activities';
 
-      // Same place "about" while already on that place → just open body
       if (label === 'about' && target === state.currentPage) {
         show(target, { push: false, scroll: true, revealPlaceBody: true });
         return;
@@ -826,18 +808,15 @@
       show(location.hash.slice(2) || 'home', { push: false });
     });
 
-    // Wait for marked if deferred; otherwise run immediately
     function start() {
       show(location.hash.slice(2) || 'home', { push: false });
     }
 
     if (window.marked) start();
     else {
-      // marked.js is defer — DOMContentLoaded may already have fired
       const prev = document.querySelector('script[src*="marked"]');
       if (prev) {
         prev.addEventListener('load', start, { once: true });
-        // safety timeout if marked already executed
         setTimeout(() => { if (window.marked || !cache.size) start(); }, 0);
       } else {
         start();
