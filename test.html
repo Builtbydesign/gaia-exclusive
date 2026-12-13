@@ -22,6 +22,8 @@
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scroll-behavior: smooth; }
+
     html, body {
       height: 100%;
       background: #222;
@@ -42,11 +44,7 @@
     }
     header a, header ul { pointer-events: auto; }
 
-    #logo {
-      display: block;
-      width: 200px;
-      height: 130px;
-    }
+    #logo { display: block; width: 200px; height: 130px; }
 
     #places {
       list-style: none;
@@ -63,6 +61,7 @@
       height: 100dvh;
       overflow: hidden;
     }
+
     .textbox {
       display: block;
       height: auto;
@@ -70,7 +69,6 @@
       color: #fff;
       text-shadow: 0 2px 8px rgba(0,0,0,.65);
       z-index: 2;
-/*      background: rgba(0, 0, 0, 0.3);*/
     }
     .textbox h1 {
       margin: 0 0 6px;
@@ -86,7 +84,6 @@
       opacity: .85;
       text-indent: 14px;
     }
-
     .textbox ul {
       margin: 20px 0 0 0;
       padding: 0;
@@ -98,29 +95,32 @@
     .textbox ul li { text-indent: 1em; }
 
     .content {
-      display: none;
+      display: block;
       position: relative;
       z-index: 10;
-      min-height: 60vh;
-      padding: 5rem 1.5rem 6rem;
+      max-height: 0;
+      overflow: hidden;
+      padding: 0 1.5rem;
       background: rgba(0,0,0,.82);
-      justify-content: center;
-      min-height: 100vh;
+      transition: max-height .6s ease, padding .6s ease;
     }
     .content.is-visible {
-      display: flex;
+      max-height: 500vh;
+      padding: 5rem 1.5rem 6rem;
+      overflow: visible;
     }
 
     #content-inner {
       width: 100%;
       max-width: 680px;
       text-align: left;
+      margin: 0 auto;
     }
 
     #content-inner img {
       display: inline;
       width: 200px;
-      float:left;
+      float: left;
       padding: 10px;
     }
 
@@ -153,16 +153,8 @@
       margin: 1.5em 0 .4em;
     }
 
-    #content-inner p {
-      line-height: 1.7;
-      margin: 1em 0 0;
-    }
-
-    #content-inner ul {
-      margin: 1em 0 1em 1.25em;
-      line-height: 1.85;
-    }
-
+    #content-inner p { line-height: 1.7; margin: 1em 0 0; }
+    #content-inner ul { margin: 1em 0 1em 1.25em; line-height: 1.85; }
     #content-inner a { text-decoration: underline; text-underline-offset: 3px; }
 
     .stats {
@@ -183,13 +175,6 @@
       margin: 1.6em 0;
     }
     .cols h2 { margin-top: 0; }
-
-/*    @media (max-width: 700px) {
-      .hero .textbox { right: 24px; bottom: 48px; }
-      .cols { grid-template-columns: 1fr; }
-      .nakweni_villa .stats { grid-template-columns: 1fr 1fr; }
-      #places { width: 200px; font-size: 14px; }
-    }*/
 
     .hero-slides {
       position: absolute;
@@ -242,10 +227,10 @@
       height: 9px;
       padding: 0;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.8);
+      border: 1px solid rgba(255,255,255,.8);
       background: transparent;
       cursor: pointer;
-      transition: background 0.3s;
+      transition: background .3s;
     }
     .hero-dots button.active { background: #fff; }
 
@@ -254,8 +239,8 @@
       height: 26px;
       margin-left: 6px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.8);
-      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,.8);
+      background: rgba(0,0,0,.35);
       color: #fff;
       display: flex;
       align-items: center;
@@ -264,7 +249,7 @@
       line-height: 1;
       padding: 0;
     }
-    .hero-dots .hero-toggle:hover { background: rgba(0,0,0,0.55); }
+    .hero-dots .hero-toggle:hover { background: rgba(0,0,0,.55); }
     .hero-dots .hero-toggle svg { width: 12px; height: 12px; fill: currentColor; display: block; }
     .hero-dots .hero-toggle .icon-play  { display: none; }
     .hero-dots .hero-toggle.paused .icon-play  { display: block; }
@@ -293,12 +278,8 @@
     <div class="textbox">
       <h1 id="hero-title">Gaia Exclusive</h1>
       <h2 id="hero-subtitle">Private Villas &amp; Lodges</h2>
-      <ul id="subnav">
-        <li><a href="#!about_ikoma_house">about</a></li>
-        <li><a href="#!horseriding">activities</a></li>
-      </ul>
+      <ul id="subnav"></ul>
     </div>
-
   </header>
 
   <section class="hero">
@@ -314,239 +295,165 @@
   <script src="js/marked.js" defer></script>
   <script>
   document.addEventListener('DOMContentLoaded', () => {
-    (function () {
-      const slidesEl = document.getElementById('heroSlides');
-      const dotsEl   = document.getElementById('heroDots');
-
-      let slides     = [];
-      let dots       = [];
-      let current    = 0;
-      let timer      = null;
-      let inView     = true;
-      let tabVisible = !document.hidden;
-      let userPaused = false;
-      const INTERVAL = 6000;
-
-      function buildSlideshow(items) {
-        slidesEl.innerHTML = '';
-        dotsEl.innerHTML   = '';
-        slides = [];
-        dots   = [];
-        current = 0;
-        if (timer) { clearInterval(timer); timer = null; }
-
-        if (!items || !items.length) return;
-
-        items.forEach((item, i) => {
-          const slide = document.createElement('div');
-          slide.className = 'slide' + (i === 0 ? ' active' : '');
-
-          if (item.type === 'video') {
-            const video = document.createElement('video');
-            video.src = item.src;
-            video.muted = true;
-            video.loop = true;
-            video.playsInline = true;
-            video.autoplay = true;
-            video.setAttribute('muted', '');
-            if (i !== 0) video.pause();
-            slide.appendChild(video);
-          } else {
-            const img = document.createElement('img');
-            img.src = item.src;
-            img.alt = item.alt || '';
-            img.loading = i === 0 ? 'eager' : 'lazy';
-            slide.appendChild(img);
-          }
-
-          slidesEl.appendChild(slide);
-          slides.push(slide);
-
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
-          if (i === 0) dot.classList.add('active');
-          dot.addEventListener('click', () => goTo(i));
-          dotsEl.appendChild(dot);
-          dots.push(dot);
-        });
-
-        if (items.length < 2) {
-          dotsEl.classList = 'hero-dots hide';
-        } else {
-          dotsEl.classList = 'hero-dots';
-        }
-
-        if (items.length > 1) {
-          const toggleBtn = document.createElement('button');
-          toggleBtn.type = 'button';
-          toggleBtn.className = 'hero-toggle';
-          toggleBtn.setAttribute('aria-label', 'Pause slideshow');
-          toggleBtn.innerHTML = `
-            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="6" y="5" width="4" height="14" rx="1"/>
-              <rect x="14" y="5" width="4" height="14" rx="1"/>
-            </svg>
-            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M8 5v14l11-7z"/>
-            </svg>
-          `;
-          toggleBtn.addEventListener('click', () => setPaused(!userPaused));
-          dotsEl.appendChild(toggleBtn);
-          dotsEl._toggle = toggleBtn;
-        } else {
-          dotsEl._toggle = null;
-        }
-
-        updateToggleUI();
-        playActiveMedia(0);
-        restartTimer();
-      }
-
-      function updateToggleUI() {
-        const t = dotsEl._toggle;
-        if (!t) return;
-        t.classList.toggle('paused', userPaused);
-        t.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
-      }
-
-      function playActiveMedia(index) {
-        slides.forEach((slide, i) => {
-          const v = slide.querySelector('video');
-          if (!v) return;
-          if (i === index && !userPaused && inView && tabVisible) {
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        });
-      }
-
-      function pauseAllMedia() {
-        slides.forEach(s => { const v = s.querySelector('video'); if (v) v.pause(); });
-      }
-
-      function shouldBePlaying() {
-        return !userPaused && inView && tabVisible && slides.length > 1;
-      }
-
-      function goTo(index) {
-        if (!slides.length) return;
-        const total = slides.length;
-        const next  = ((index % total) + total) % total;
-
-        slides[current].classList.remove('active');
-        dots[current].classList.remove('active');
-        current = next;
-        slides[current].classList.add('active');
-        dots[current].classList.add('active');
-
-        slides.forEach((slide, i) => {
-          const v = slide.querySelector('video');
-          if (!v) return;
-          if (i === current && !userPaused && inView && tabVisible) {
-            v.play().catch(() => {});
-          } else {
-            v.pause();
-          }
-        });
-
-        restartTimer();
-      }
-
-      function advance() { goTo(current + 1); }
-
-      function restartTimer() {
-        if (timer) clearInterval(timer);
-        timer = null;
-        if (slides.length > 1 && shouldBePlaying()) {
-          timer = setInterval(advance, INTERVAL);
-        }
-      }
-
-      function setPaused(next) {
-        if (userPaused === next) return;
-        userPaused = next;
-        updateToggleUI();
-        if (userPaused) {
-          if (timer) clearInterval(timer);
-          timer = null;
-          pauseAllMedia();
-        } else {
-          playActiveMedia(current);
-          restartTimer();
-        }
-      }
-
-      window.pauseHero = () => setPaused(true);
-      window.playHero  = () => setPaused(false);
-
-      const sentinel = document.getElementById('heroSentinel');
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        document.body.classList.toggle('hero-out', !inView);
-        if (inView) { playActiveMedia(current); restartTimer(); }
-        else {
-          if (timer) clearInterval(timer);
-          timer = null;
-          pauseAllMedia();
-        }
-      }, { root: null, threshold: 0, rootMargin: '0px 0px -1px 0px' }).observe(sentinel);
-
-      document.addEventListener('visibilitychange', () => {
-        tabVisible = !document.hidden;
-        if (!tabVisible) {
-          if (timer) clearInterval(timer);
-          timer = null;
-          pauseAllMedia();
-        } else if (inView) {
-          playActiveMedia(current);
-          restartTimer();
-        }
-      });
-
-      window.rebuildHeroSlideshow = buildSlideshow;
-    })();
-
-    const cache = {};
-    const body = document.body;
+    const slidesEl = document.getElementById('heroSlides');
+    const dotsEl = document.getElementById('heroDots');
     const contentEl = document.getElementById('content');
     const inner = document.getElementById('content-inner');
     const heroTitle = document.getElementById('hero-title');
     const heroSubtitle = document.getElementById('hero-subtitle');
     const subnavEl = document.getElementById('subnav');
+    const body = document.body;
+    const cache = {};
+    const INTERVAL = 6000;
 
-    // ---- NEW: derive sub-nav links from the page slug ----
-    // Convention: every place <page> has pages about_<page> and <page>_activities.
-    // When you're already on an about_/activities page, keep the sub-nav pointing
-    // at the same place so the user can switch between them.
-    function subnavFor(page) {
-      const base = page
-        .replace(/^about_/, '')
-        .replace(/_activities$/, '');
-      return {
-        about:      'about_' + base,
-        activities: base + '_activities'
-      };
+    let slides = [], dots = [], current = 0, timer = null;
+    let inView = true, tabVisible = !document.hidden, userPaused = false;
+    let currentPage = null;
+
+    function buildSlideshow(items) {
+      slidesEl.innerHTML = '';
+      dotsEl.innerHTML = '';
+      slides = [];
+      dots = [];
+      current = 0;
+      if (timer) { clearInterval(timer); timer = null; }
+      if (!items || !items.length) return;
+
+      items.forEach((item, i) => {
+        const slide = document.createElement('div');
+        slide.className = 'slide' + (i === 0 ? ' active' : '');
+
+        if (item.type === 'video') {
+          const video = document.createElement('video');
+          video.src = item.src;
+          video.muted = true;
+          video.loop = true;
+          video.playsInline = true;
+          video.autoplay = true;
+          video.setAttribute('muted', '');
+          if (i !== 0) video.pause();
+          slide.appendChild(video);
+        } else {
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.alt || '';
+          img.loading = i === 0 ? 'eager' : 'lazy';
+          slide.appendChild(img);
+        }
+
+        slidesEl.appendChild(slide);
+        slides.push(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        if (i === 0) dot.classList.add('active');
+        dot.addEventListener('click', () => goTo(i));
+        dotsEl.appendChild(dot);
+        dots.push(dot);
+      });
+
+      dotsEl.className = items.length < 2 ? 'hero-dots hide' : 'hero-dots';
+
+      if (items.length > 1) {
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'hero-toggle';
+        toggleBtn.setAttribute('aria-label', 'Pause slideshow');
+        toggleBtn.innerHTML = '<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+        toggleBtn.addEventListener('click', () => setPaused(!userPaused));
+        dotsEl.appendChild(toggleBtn);
+        dotsEl._toggle = toggleBtn;
+      } else {
+        dotsEl._toggle = null;
+      }
+
+      updateToggleUI();
+      playActiveMedia(0);
+      restartTimer();
     }
 
-    function hasSubstantialContent(html) {
-      const temp = document.createElement('div');
-      temp.innerHTML = html;
-      const title = temp.querySelector('.pagetitle');
-      if (title) title.remove();
-      const text = (temp.textContent || '').replace(/\s+/g, ' ').trim();
-      return text.length > 120;
+    function updateToggleUI() {
+      const t = dotsEl._toggle;
+      if (!t) return;
+      t.classList.toggle('paused', userPaused);
+      t.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
     }
+
+    function playActiveMedia(index) {
+      slides.forEach((slide, i) => {
+        const v = slide.querySelector('video');
+        if (!v) return;
+        if (i === index && !userPaused && inView && tabVisible) v.play().catch(() => {});
+        else v.pause();
+      });
+    }
+
+    function pauseAllMedia() {
+      slides.forEach(s => { const v = s.querySelector('video'); if (v) v.pause(); });
+    }
+
+    function shouldBePlaying() {
+      return !userPaused && inView && tabVisible && slides.length > 1;
+    }
+
+    function goTo(index) {
+      if (!slides.length) return;
+      const total = slides.length;
+      const next = ((index % total) + total) % total;
+      slides[current].classList.remove('active');
+      dots[current].classList.remove('active');
+      current = next;
+      slides[current].classList.add('active');
+      dots[current].classList.add('active');
+      playActiveMedia(current);
+      restartTimer();
+    }
+
+    function restartTimer() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if (shouldBePlaying()) timer = setInterval(() => goTo(current + 1), INTERVAL);
+    }
+
+    function setPaused(next) {
+      if (userPaused === next) return;
+      userPaused = next;
+      updateToggleUI();
+      if (userPaused) {
+        if (timer) clearInterval(timer);
+        timer = null;
+        pauseAllMedia();
+      } else {
+        playActiveMedia(current);
+        restartTimer();
+      }
+    }
+
+    window.pauseHero = () => setPaused(true);
+    window.playHero = () => setPaused(false);
+    window.rebuildHeroSlideshow = buildSlideshow;
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      body.classList.toggle('hero-out', !inView);
+      if (inView) { playActiveMedia(current); restartTimer(); }
+      else { if (timer) clearInterval(timer); timer = null; pauseAllMedia(); }
+    }, { root: null, threshold: 0, rootMargin: '0px 0px -1px 0px' })
+      .observe(document.getElementById('heroSentinel'));
+
+    document.addEventListener('visibilitychange', () => {
+      tabVisible = !document.hidden;
+      if (!tabVisible) { if (timer) clearInterval(timer); timer = null; pauseAllMedia(); }
+      else if (inView) { playActiveMedia(current); restartTimer(); }
+    });
 
     async function load(page) {
       if (cache[page]) return cache[page];
-
       try {
         const res = await fetch(`content/${page}.md`);
         if (!res.ok) throw new Error(res.status);
         const raw = await res.text();
-
         const meta = {};
         const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
         if (fm) {
@@ -555,88 +462,100 @@
             if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
           });
         }
-
         const bodyMd = raw.replace(/^---[\s\S]*?---\r?\n/, '');
-        const html = (typeof marked.parse === 'function')
-          ? marked.parse(bodyMd)
-          : marked(bodyMd);
-
-        const imageField = meta.image || '';
-        const imageList = imageField
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean)
+        const html = typeof marked.parse === 'function' ? marked.parse(bodyMd) : marked(bodyMd);
+        const imageList = (meta.image || '')
+          .split(',').map(s => s.trim()).filter(Boolean)
           .map(src => ({ src, type: 'image' }));
-
         return (cache[page] = {
           html,
           title: meta.title || page,
           subtitle: meta.subtitle || '',
           imageList,
-          alt: meta.alt || '',
-          meta, // expose front-matter so show() can override sub-nav if desired
-          substantial: hasSubstantialContent(html)
+          meta
         });
       } catch {
-        const fallback = (typeof marked.parse === 'function')
-          ? marked.parse('# 404\n\nPage not found.')
-          : marked('# 404\n\nPage not found.');
-        return (cache[page] = {
-          html: fallback,
-          title: '404',
-          subtitle: '',
-          imageList: [],
-          alt: '',
-          meta: {},
-          substantial: true
-        });
+        const html = typeof marked.parse === 'function' ? marked.parse('# 404\n\nPage not found.') : marked('# 404\n\nPage not found.');
+        return (cache[page] = { html, title: '404', subtitle: '', imageList: [], meta: {} });
       }
     }
 
-    async function show(page, push = true) {
+    function buildSubnav(page, meta, placeMeta) {
+      if (meta.type === 'place') {
+        return {
+          about: meta.about || page,
+          activities: meta.activities || `${page}_activities`
+        };
+      }
+      const place = meta.place || page.replace(/^about_/, '').replace(/_activities$/, '');
+      const pm = placeMeta || {};
+      return {
+        about: meta.about || pm.about || `about_${place}`,
+        activities: meta.activities || pm.activities || `${place}_activities`
+      };
+    }
+
+    async function show(page, push = true, options = {}) {
       const data = await load(page);
+      const meta = data.meta || {};
+      currentPage = page;
 
       heroTitle.textContent = data.title;
       heroSubtitle.textContent = data.subtitle;
       body.className = page;
 
-      // ---- NEW: render the per-place sub-nav (about / activities) ----
-      // Prefer explicit front-matter keys, fall back to slug convention.
-      const base = page.replace(/^about_/, '').replace(/_activities$/, '');
-      const nav = {
-        about:      data.meta?.about      || subnavFor(base).about,
-        activities: data.meta?.activities || subnavFor(base).activities
-      };
-      subnavEl.innerHTML = `
-        <li><a href="#!${nav.about}">about</a></li>
-        <li><a href="#!${nav.activities}">activities</a></li>
-      `;
+      let placeMeta = null;
+      if (meta.type !== 'place' && meta.place) {
+        placeMeta = (await load(meta.place)).meta || {};
+      }
+
+      
+      const nav = buildSubnav(page, meta, placeMeta);
+      subnavEl.innerHTML = `<li><a href="#!${nav.about}">about</a></li><li><a href="#!${nav.activities}">activities</a></li>`;
+      
+      const showSubnav = meta.type === 'place';
+      subnavEl.style.display = showSubnav ? '' : 'none';
+
 
       if (typeof window.rebuildHeroSlideshow === 'function') {
         window.rebuildHeroSlideshow(data.imageList || []);
       }
 
-      if (data.substantial) {
+      const substantial = data.html && data.html.replace(/<[^>]+>/g, '').trim().length > 120;
+      const showContent = substantial && (meta.type !== 'place' || options.revealPlaceBody);
+
+      if (showContent) {
         inner.innerHTML = data.html;
         contentEl.classList.add('is-visible');
       } else {
         inner.innerHTML = '';
         contentEl.classList.remove('is-visible');
+        window.scrollTo(0, 0);
       }
 
       if (push) history.pushState(null, '', `#!${page}`);
+
+      if (options.scrollToContent && showContent) {
+        setTimeout(() => contentEl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+      }
     }
 
     document.addEventListener('click', e => {
       const link = e.target.closest('a[href^="#!"]');
       if (!link) return;
       e.preventDefault();
-      show(link.getAttribute('href').slice(2));
+      const target = link.getAttribute('href').slice(2);
+      const isAbout = link.textContent.trim().toLowerCase() === 'about';
+
+      if (isAbout && target === currentPage) {
+        show(target, false, { revealPlaceBody: true, scrollToContent: true });
+        return;
+      }
+
+      show(target, true, { scrollToContent: isAbout, revealPlaceBody: isAbout });
     });
 
-    window.addEventListener('popstate', () => {
-      show(location.hash.slice(2) || 'home', false);
-    });
+    window.addEventListener('popstate', () => show(location.hash.slice(2) || 'home', false));
 
     show(location.hash.slice(2) || 'home', false);
   });
