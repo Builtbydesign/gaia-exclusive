@@ -1,6 +1,7 @@
 ---
 title: Gaia Exclusive
 subtitle: Private Villas
+type: place
 image: assets/blank.jpg
 ---
 
