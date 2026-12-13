@@ -68,7 +68,7 @@
     }
     header a,
     header ul,
-    header .textbox { pointer-events: auto; }
+    .textbox { pointer-events: auto; }
 
     .hero::before {
       content: '';
@@ -85,12 +85,15 @@
 
     .nav-list {
       list-style: none;
-      padding: 8px 20px 12px;
+      padding: 8px;
       font-size: 15px;
       line-height: 1.65;
       width: var(--nav-width);
     }
-    .nav-list li { text-indent: 1em; }
+    .nav-list li { 
+      text-indent: 1em;
+    }
+
     .nav-list a[aria-current="page"] {
       font-weight: 600;
       text-decoration: underline;
@@ -98,25 +101,39 @@
     }
 
     .textbox {
-      padding: 8px 20px 20px;
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 999;
+      padding: 20px;
       color: #fff;
       text-shadow: var(--text-shadow);
+      text-align: right;
     }
     .textbox h1 {
-      margin: 0 0 6px;
       font-size: clamp(1.6rem, 4vw, 2.1rem);
       font-weight: 400;
-      text-indent: 14px;
     }
     .textbox h2 {
-      margin: 0;
       font-size: 0.9rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       opacity: 0.85;
-      text-indent: 14px;
     }
-    .textbox .nav-list { margin-top: 12px; padding-left: 0; }
+
+    .textbox .nav-list {
+      margin: 0;
+      padding: 0;
+    }
+    #subnav {
+      margin-top: 10px;
+      text-align: right;
+    }
+    #subnav li {
+      text-indent: 0;
+      list-style: none;
+      padding: 2px 0;
+    }
 
     .hero {
       position: relative;
@@ -331,13 +348,13 @@
         <li><a href="#!pangani_beach">Beach Under Canvas</a></li>
       </ul>
     </nav>
-
-    <div class="textbox">
-      <h1 id="hero-title">Gaia Exclusive</h1>
-      <h2 id="hero-subtitle">Private Villas &amp; Lodges</h2>
-      <ul id="subnav" class="nav-list" hidden></ul>
-    </div>
   </header>
+
+  <div class="textbox">
+    <h1 id="hero-title">Gaia Exclusive</h1>
+    <h2 id="hero-subtitle">Private Villas &amp; Lodges</h2>
+    <ul id="subnav" class="nav-list" hidden></ul>
+  </div>
 
   <section class="hero" aria-label="Featured imagery">
     <div class="hero-slides" id="heroSlides"></div>
