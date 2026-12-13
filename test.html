@@ -481,17 +481,17 @@
     }
 
     function buildSubnav(page, meta, placeMeta) {
+      const pm = placeMeta || {};
       if (meta.type === 'place') {
         return {
           about: meta.about || page,
-          activities: meta.activities || `${page}_activities`
+          activities: meta.activities || null
         };
       }
       const place = meta.place || page.replace(/^about_/, '').replace(/_activities$/, '');
-      const pm = placeMeta || {};
       return {
-        about: meta.about || pm.about || `about_${place}`,
-        activities: meta.activities || pm.activities || `${place}_activities`
+        about: meta.about || pm.about || null,
+        activities: meta.activities || pm.activities || null
       };
     }
 
@@ -509,13 +509,11 @@
         placeMeta = (await load(meta.place)).meta || {};
       }
 
-      
       const nav = buildSubnav(page, meta, placeMeta);
-      subnavEl.innerHTML = `<li><a href="#!${nav.about}">about</a></li><li><a href="#!${nav.activities}">activities</a></li>`;
-      
-      const showSubnav = meta.type === 'place';
-      subnavEl.style.display = showSubnav ? '' : 'none';
-
+      const aboutLi = nav.about ? `<li><a href="#!${nav.about}">about</a></li>` : '';
+      const actLi = nav.activities ? `<li><a href="#!${nav.activities}">activities</a></li>` : '';
+      subnavEl.innerHTML = aboutLi + actLi;
+      subnavEl.style.display = (meta.type === 'place' && (nav.about || nav.activities)) ? '' : 'none';
 
       if (typeof window.rebuildHeroSlideshow === 'function') {
         window.rebuildHeroSlideshow(data.imageList || []);
