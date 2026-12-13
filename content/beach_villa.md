@@ -7,7 +7,7 @@ image: assets/swahili_villa/1.jpg, assets/swahili_villa/2.jpg, assets/swahili_vi
 
 <div class="pagetitle">
 <p>- A GAIA EXCLUSIVE CAMP -</p>
-<h1><b>Beach Under Canvas</b></h1>
+<h1>Beach Under Canvas</h1>
 <p>PANGANI · INDIAN OCEAN</p>
 </div>
 
