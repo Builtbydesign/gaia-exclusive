@@ -1,6 +1,7 @@
 ---
 title: Nakweni Porini Villa
 subtitle: Serengeti Private Villa
+type: place
 image: assets/wide/beach00006.jpeg
 ---
 
