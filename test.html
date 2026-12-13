@@ -1,361 +1,602 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gaia Exclusive · private villas & lodges</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>gaia · exclusive</title>
 
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-            background-color: #faf8f5;
-            color: #2e2e2e;
-            line-height: 1.6;
-        }
+  <link rel="preload" href="font/Montserrat-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="font/LibreBaskerville-Regular.otf" as="font" type="font/otf" crossorigin>
 
-        /* Main nav */
-        .main-nav {
-            background-color: #ffffff;
-            border-bottom: 1px solid #e6dfd7;
-            padding: 1.2rem 2rem;
-        }
+  <style>
+    @font-face {
+      font-family: 'Montserrat';
+      src: url('font/Montserrat-Regular.ttf') format('truetype');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Libre Baskerville';
+      src: url('font/LibreBaskerville-Regular.otf') format('opentype');
+      font-display: swap;
+    }
 
-        .main-nav__container {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-        }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .logo {
-            font-size: 1.8rem;
-            font-weight: 400;
-            letter-spacing: 2px;
-            color: #2e2e2e;
-            text-decoration: none;
-            font-family: 'Times New Roman', serif;
-            border-right: 1px solid #ddd6ce;
-            padding-right: 1.5rem;
-            margin-right: 1rem;
-        }
+    html, body {
+      height: 100%;
+      background: #222;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      color: #eee;
+    }
 
-        .main-nav__links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.25rem 2rem;
-            list-style: none;
-        }
+    a { color: #fff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
 
-        .main-nav__links a {
-            text-decoration: none;
-            color: #3e3e3e;
-            font-size: 1rem;
-            font-weight: 400;
-            letter-spacing: 0.5px;
-            transition: color 0.2s;
-            border-bottom: 1px solid transparent;
-            padding-bottom: 2px;
-        }
+    header {
+      position: absolute;
+      top: 0; left: 0;
+      width: auto;
+      z-index: 100;
+      pointer-events: none;
+      text-shadow: 0 0 9px #000;
+    }
+    header a, header ul { pointer-events: auto; }
 
-        .main-nav__links a:hover {
-            color: #000;
-            border-bottom-color: #b3a292;
-        }
+    #logo {
+      display: block;
+      width: 200px;
+      height: 130px;
+    }
 
-        /* Sub nav – per villa */
-        .sub-nav {
-            background-color: #f3efe9;
-            border-bottom: 1px solid #dcd3c8;
-            padding: 0.6rem 2rem;
-        }
+    #places {
+      list-style: none;
+      padding: 8px 20px 20px;
+      font-size: 15px;
+      line-height: 1.65;
+      width: 240px;
+    }
+    #places li { text-indent: 1em; }
 
-        .sub-nav__container {
-            max-width: 1280px;
-            margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 0.5rem 2.5rem;
-        }
+    .hero {
+      position: relative;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    .hero .textbox {
+      position: absolute;
+      right: 48px;
+      bottom: 64px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,.65);
+      z-index: 2;
+      max-width: 380px;
+    }
+    .hero .textbox h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-weight: 400;
+    }
+    .hero .textbox h2 {
+      margin: 0;
+      font-size: .9rem;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      opacity: .85;
+    }
 
-        .villa-label {
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-            color: #6b5e51;
-            font-weight: 400;
-            border-right: 1px solid #cec3b6;
-            padding-right: 1.2rem;
-        }
+    .content {
+      display: none;
+      position: relative;
+      z-index: 10;
+      min-height: 60vh;
+      padding: 5rem 1.5rem 6rem;
+      background: rgba(0,0,0,.82);
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .content.is-visible {
+      display: flex;
+    }
 
-        .sub-nav__links {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem 2rem;
-            list-style: none;
-        }
+    #content-inner {
+      width: 100%;
+      max-width: 680px;
+      text-align: left;
+    }
 
-        .sub-nav__links a {
-            text-decoration: none;
-            font-size: 0.95rem;
-            color: #4a3f35;
-            padding: 0.2rem 0;
-            transition: color 0.2s;
-            border-bottom: 1px solid transparent;
-        }
+    #content-inner img {
+      display: inline;
+      width: 200px;
+      float:left;
+      padding: 10px;
+    }
 
-        .sub-nav__links a:hover {
-            color: #000;
-            border-bottom-color: #b3a292;
-        }
+    #content-inner .pagetitle {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+    #content-inner .pagetitle h1 {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 2.9rem);
+      font-style: italic;
+      font-weight: normal;
+      color: #A84B22;
+      margin: .2em 0;
+    }
+    #content-inner .pagetitle h1 b { color: #999; }
+    #content-inner .pagetitle p:first-of-type {
+      opacity: .55;
+      letter-spacing: 2px;
+      font-size: .82rem;
+    }
 
-        /* Hero / intro section */
-        .hero {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 4rem 2rem 2.5rem;
-            text-align: center;
-        }
+    #content-inner h1,
+    #content-inner h2,
+    #content-inner h3 {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-weight: normal;
+      color: #A84B22;
+      line-height: 1.35;
+      margin: 1.5em 0 .4em;
+    }
 
-        .hero h1 {
-            font-size: 3.2rem;
-            font-weight: 300;
-            letter-spacing: 4px;
-            color: #2e2e2e;
-            font-family: 'Times New Roman', serif;
-            margin-bottom: 0.25rem;
-        }
+    #content-inner p {
+      line-height: 1.7;
+      margin: 1em 0 0;
+    }
 
-        .hero .subhead {
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 6px;
-            color: #8b7b6b;
-            margin-top: 0.25rem;
-        }
+    #content-inner ul {
+      margin: 1em 0 1em 1.25em;
+      line-height: 1.85;
+    }
 
-        .hero .collection {
-            font-size: 0.95rem;
-            letter-spacing: 3px;
-            color: #b3a292;
-            margin: 2rem 0 1.2rem;
-        }
+    #content-inner a { text-decoration: underline; text-underline-offset: 3px; }
 
-        .hero p {
-            max-width: 720px;
-            margin: 0 auto 1.5rem;
-            font-size: 1.1rem;
-            color: #4a443e;
-            font-weight: 300;
-        }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: .6rem 1.2rem;
+      margin: 1.6em 0;
+    }
+    .nakweni_villa .stats { grid-template-columns: repeat(3, 1fr); }
+    .stat { display: flex; flex-direction: column; gap: 2px; }
+    .stat h2 { margin: 0 !important; font-size: 1.05rem; }
+    .stat p  { margin: 0 !important; font-size: .85rem; }
 
-        .hero p:last-of-type {
-            margin-bottom: 0;
-        }
+    .cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 2rem;
+      margin: 1.6em 0;
+    }
+    .cols h2 { margin-top: 0; }
 
-        .hero .cta-note {
-            font-size: 1rem;
-            color: #6b5e51;
-            margin-top: 2rem;
-            font-style: italic;
-        }
+    @media (max-width: 700px) {
+      .hero .textbox { right: 24px; bottom: 48px; }
+      .cols { grid-template-columns: 1fr; }
+      .nakweni_villa .stats { grid-template-columns: 1fr 1fr; }
+      #places { width: 200px; font-size: 14px; }
+    }
 
-        /* Villa cards / collection grid (simulated) */
-        .collection-grid {
-            max-width: 1280px;
-            margin: 2rem auto 4rem;
-            padding: 0 2rem;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 2rem;
-        }
+    .hero-slides {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .hero-slides .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 1.2s ease-in-out;
+    }
+    .hero-slides .slide.active { opacity: 1; }
+    .hero-slides .slide img,
+    .hero-slides .slide video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
 
-        .villa-card {
-            background: #ffffff;
-            border: 1px solid #e6dfd7;
-            padding: 1.8rem 1.5rem;
-            transition: box-shadow 0.2s;
-        }
+    .hero-sentinel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
+    }
 
-        .villa-card:hover {
-            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
-        }
+    .hero-dots.hide { visibility: hidden; }
 
-        .villa-card h3 {
-            font-size: 1.2rem;
-            font-weight: 400;
-            letter-spacing: 1px;
-            color: #2e2e2e;
-            margin-bottom: 0.5rem;
-            font-family: 'Times New Roman', serif;
-        }
+    .hero-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      z-index: 3;
+    }
+    .hero-dots button {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: transparent;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .hero-dots button.active { background: #fff; }
 
-        .villa-card .villa-sub {
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            color: #8b7b6b;
-            letter-spacing: 2px;
-            margin-bottom: 1.2rem;
-        }
-
-        .villa-card p {
-            font-size: 0.95rem;
-            color: #5a524a;
-            margin-bottom: 1.8rem;
-        }
-
-        .villa-card .card-links {
-            display: flex;
-            gap: 1.2rem;
-            font-size: 0.9rem;
-        }
-
-        .villa-card .card-links a {
-            text-decoration: none;
-            color: #3e3e3e;
-            border-bottom: 1px solid #dcd3c8;
-            padding-bottom: 2px;
-            transition: border-color 0.2s, color 0.2s;
-        }
-
-        .villa-card .card-links a:hover {
-            color: #000;
-            border-bottom-color: #b3a292;
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 2rem;
-            border-top: 1px solid #e6dfd7;
-            font-size: 0.9rem;
-            color: #7b7167;
-            background-color: #ffffff;
-        }
-
-        /* small adjustments */
-        @media (max-width: 700px) {
-            .main-nav__container {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.8rem;
-            }
-
-            .logo {
-                border-right: none;
-                padding-right: 0;
-                margin-right: 0;
-            }
-
-            .sub-nav__container {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.4rem;
-            }
-
-            .villa-label {
-                border-right: none;
-                padding-right: 0;
-                font-size: 0.8rem;
-            }
-
-            .hero h1 {
-                font-size: 2.4rem;
-            }
-        }
-    </style>
+    .hero-dots .hero-toggle {
+      width: 26px;
+      height: 26px;
+      margin-left: 6px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      line-height: 1;
+      padding: 0;
+    }
+    .hero-dots .hero-toggle:hover { background: rgba(0,0,0,0.55); }
+    .hero-dots .hero-toggle svg { width: 12px; height: 12px; fill: currentColor; display: block; }
+    .hero-dots .hero-toggle .icon-play  { display: none; }
+    .hero-dots .hero-toggle.paused .icon-play  { display: block; }
+    .hero-dots .hero-toggle.paused .icon-pause { display: none; }
+  </style>
 </head>
 <body>
+  <header>
+    <a href="#!home" id="homelink" aria-label="Home">
+      <div id="logo">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 400">
+          <path fill="#fff" d="m342 194 6-10 2-7q0-4-8-4h-7l-4 3q-3 2-12 20-17 32-27 30l7-21 8-27q0-2-3-4l-6-2-4 2-4 1-2-1-6-3q-5-2-11-2-8 0-15 5l-13 15q-8 11-16 18t-22 10l12-28 12-26q0-5-2-9-3-4-7-4-7 0-12 4l-11 12-12 17q-9 11-19 20-27 24-44 32-12 6-25 6-16 0-26-14l-6-12q-2-6-1-22t15-40 39-41q24-18 45-27 18-7 47-7 10 0 17 4 6 4 6 10l-2 8-10 17q-9 13-24 23-14 11-22 14l-19 7-18 5h-26l-11-1q3 8 9 11 5 3 14 3 18 0 44-11 20-9 35-20 14-11 29-33 14-22 12-27t-10-11l-6-3h-2l-3-1-8-2h-26q-19 2-44 11-24 10-47 29t-38 44-15 49q-2 29 16 42 13 9 33 9l17-2q13-3 34-15t45-46l-12 28q-4 9-7 12-2 4-8 7l-9 6-20 14-20 16-16 13q-11 10-12 20t3 16 11 6q8 0 14-2 6-1 25-18t37-42l16-25 7-13q5-8 8-8l8-4 6-3 8-4 7-2v3l1 10q0 5 4 11 3 6 10 2 6-4 11-10l10-12 5-6q-1 10 2 19 2 8 5 11 8-1 17-8 10-6 13-12h1q0 6 4 13l5 8q8-2 17-9t12-14l2 3 2 5 4 6 3 3q4 0 15-8 11-9 18-17-2 10 2 19 3 8 6 11 13-5 27-19 14-15 17-27l-17 18-19 17 6-24 9-24-2-3-8-2-4 1-4 1-7-3q-6-3-13-3l-9 1-7 3-14 22q-8 14-17 24-8 9-12 9 3-18 11-34m31 19 3-9q7-13 25-25-4 20-13 31l-7 5-3 2q-4 0-5-4M93 318q-4-4 0-11 10-19 76-64l-28 40-17 21q-7 9-13 12-5 4-11 4-5 0-7-2m160-105q0-4 3-10 8-15 25-24 0 14-11 27l-8 8q-3 3-5 3-4 0-4-4m114-79-2-3q-2-3-5-3-5 0-10 4-4 3-5 8-2 5 0 8 3 4 9 4 3 0 8-5 5-6 5-13"/>
+          <text x="240" y="290" fill="#fff" font-size="36">exclusive</text>
+        </svg>
+      </div>
+    </a>
 
-    <!-- MAIN NAVIGATION -->
-    <nav class="main-nav">
-        <div class="main-nav__container">
-            <a href="#" class="logo">GAIA EXCLUSIVE</a>
-            <ul class="main-nav__links">
-                <li><a href="#">Home</a></li>
-                <li><a href="#">Villas</a></li>
-                <li><a href="#">Journal</a></li>
-                <li><a href="#">Contact</a></li>
-            </ul>
-        </div>
-    </nav>
+    <ul id="places">
+      <li><a href="#!the_fort">The Fort</a></li>
+      <li><a href="#!ikoma_house">Ikoma House</a></li>
+      <li><a href="#!beach_villa">Swahili Beach Villa</a></li>
+      <li><a href="#!rubondo_island">Rubondo Island Villa</a></li>
+      <li><a href="#!pangani_beach">Beach Under Canvas</a></li>
+    </ul>
+  </header>
 
-    <!-- SUB NAVIGATION · PER VILLA (About & Activities) -->
-    <div class="sub-nav">
-        <div class="sub-nav__container">
-            <span class="villa-label">Villa Ndura</span>
-            <ul class="sub-nav__links">
-                <li><a href="#">About</a></li>
-                <li><a href="#">Activities</a></li>
-            </ul>
-        </div>
+  <section class="hero">
+    <div class="hero-slides" id="heroSlides"></div>
+    <div class="hero-dots" id="heroDots"></div>
+    <div class="hero-sentinel" id="heroSentinel"></div>
+    <div class="textbox">
+      <h1 id="hero-title">Gaia Exclusive</h1>
+      <h2 id="hero-subtitle">Private Villas & Lodges</h2>
     </div>
+      <ul>
+          <li>about</li>
+          <li>activities</li>
+      </ul>
+  </section>
 
-    <!-- MAIN CONTENT -->
-    <main>
-        <section class="hero">
-            <h1>Gaia Exclusive</h1>
-            <div class="subhead">Private high-end villas</div>
-            <div class="collection">— COLLECTION —</div>
-            <p>Private high-end villas and lodges in Tanzania</p>
-            <p>A carefully chosen collection of intimate places to stay — from the Arusha highlands and the edge of the Serengeti to a private island on Lake Victoria and the Indian Ocean coast.</p>
-            <p>Each property is selected for privacy, character, and a genuine sense of place. Ideal for couples, families, and small groups who prefer something more exclusive than a conventional lodge.</p>
-            <p class="cta-note">Explore the collection using the links above, or get in touch to plan your stay.</p>
-        </section>
+  <section class="content" id="content">
+    <div id="content-inner"></div>
+  </section>
 
-        <!-- VILLA CARDS - each card contains About & Activities links (consistent with sub-nav) -->
-        <div class="collection-grid">
-            <div class="villa-card">
-                <h3>Villa Ndura</h3>
-                <div class="villa-sub">Arusha highlands</div>
-                <p>Panoramic views, private gardens, and serene interiors. A highland retreat designed for slow mornings and cool evenings.</p>
-                <div class="card-links">
-                    <a href="#">About</a>
-                    <a href="#">Activities</a>
-                </div>
-            </div>
-            <div class="villa-card">
-                <h3>Serengeti Edge</h3>
-                <div class="villa-sub">Serengeti plains</div>
-                <p>Intimate camp on the edge of the endless plains. Wildlife encounters and starlit dinners in a private concession.</p>
-                <div class="card-links">
-                    <a href="#">About</a>
-                    <a href="#">Activities</a>
-                </div>
-            </div>
-            <div class="villa-card">
-                <h3>Lake Victoria Island</h3>
-                <div class="villa-sub">Private island</div>
-                <p>Exclusive-use island with a single villa. Boat excursions, birdwatching, and absolute privacy on the water.</p>
-                <div class="card-links">
-                    <a href="#">About</a>
-                    <a href="#">Activities</a>
-                </div>
-            </div>
-            <div class="villa-card">
-                <h3>Indian Ocean Retreat</h3>
-                <div class="villa-sub">Coastal sanctuary</div>
-                <p>Beachfront villa with direct access to white sand. Dhow sailing, snorkeling, and barefoot luxury.</p>
-                <div class="card-links">
-                    <a href="#">About</a>
-                    <a href="#">Activities</a>
-                </div>
-            </div>
-        </div>
-    </main>
+  <script src="js/marked.js" defer></script>
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    (function () {
+      const slidesEl = document.getElementById('heroSlides');
+      const dotsEl   = document.getElementById('heroDots');
 
-    <footer class="footer">
-        <p>Gaia Exclusive · private villas & lodges in Tanzania</p>
-        <p style="margin-top: 0.5rem; font-size: 0.8rem;">&copy; 2025 — crafted for the quiet traveller</p>
-    </footer>
+      let slides     = [];
+      let dots       = [];
+      let current    = 0;
+      let timer      = null;
+      let inView     = true;
+      let tabVisible = !document.hidden;
+      let userPaused = false;
+      const INTERVAL = 6000;
 
+      function buildSlideshow(items) {
+        slidesEl.innerHTML = '';
+        dotsEl.innerHTML   = '';
+        slides = [];
+        dots   = [];
+        current = 0;
+        if (timer) { clearInterval(timer); timer = null; }
+
+        if (!items || !items.length) return;
+
+        items.forEach((item, i) => {
+          const slide = document.createElement('div');
+          slide.className = 'slide' + (i === 0 ? ' active' : '');
+
+          if (item.type === 'video') {
+            const video = document.createElement('video');
+            video.src = item.src;
+            video.muted = true;
+            video.loop = true;
+            video.playsInline = true;
+            video.autoplay = true;
+            video.setAttribute('muted', '');
+            if (i !== 0) video.pause();
+            slide.appendChild(video);
+          } else {
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = item.alt || '';
+            img.loading = i === 0 ? 'eager' : 'lazy';
+            slide.appendChild(img);
+          }
+
+          slidesEl.appendChild(slide);
+          slides.push(slide);
+
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+          if (i === 0) dot.classList.add('active');
+          dot.addEventListener('click', () => goTo(i));
+          dotsEl.appendChild(dot);
+          dots.push(dot);
+        });
+
+        if (items.length < 2) {
+          dotsEl.classList = 'hero-dots hide';
+        } else {
+          dotsEl.classList = 'hero-dots';
+        }
+
+        if (items.length > 1) {
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'hero-toggle';
+          toggleBtn.setAttribute('aria-label', 'Pause slideshow');
+          toggleBtn.innerHTML = `
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"/>
+              <rect x="14" y="5" width="4" height="14" rx="1"/>
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          `;
+          toggleBtn.addEventListener('click', () => setPaused(!userPaused));
+          dotsEl.appendChild(toggleBtn);
+          dotsEl._toggle = toggleBtn;
+        } else {
+          dotsEl._toggle = null;
+        }
+
+        updateToggleUI();
+        playActiveMedia(0);
+        restartTimer();
+      }
+
+      function updateToggleUI() {
+        const t = dotsEl._toggle;
+        if (!t) return;
+        t.classList.toggle('paused', userPaused);
+        t.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
+      }
+
+      function playActiveMedia(index) {
+        slides.forEach((slide, i) => {
+          const v = slide.querySelector('video');
+          if (!v) return;
+          if (i === index && !userPaused && inView && tabVisible) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+      }
+
+      function pauseAllMedia() {
+        slides.forEach(s => { const v = s.querySelector('video'); if (v) v.pause(); });
+      }
+
+      function shouldBePlaying() {
+        return !userPaused && inView && tabVisible && slides.length > 1;
+      }
+
+      function goTo(index) {
+        if (!slides.length) return;
+        const total = slides.length;
+        const next  = ((index % total) + total) % total;
+
+        slides[current].classList.remove('active');
+        dots[current].classList.remove('active');
+        current = next;
+        slides[current].classList.add('active');
+        dots[current].classList.add('active');
+
+        slides.forEach((slide, i) => {
+          const v = slide.querySelector('video');
+          if (!v) return;
+          if (i === current && !userPaused && inView && tabVisible) {
+            v.play().catch(() => {});
+          } else {
+            v.pause();
+          }
+        });
+
+        restartTimer();
+      }
+
+      function advance() { goTo(current + 1); }
+
+      function restartTimer() {
+        if (timer) clearInterval(timer);
+        timer = null;
+        if (slides.length > 1 && shouldBePlaying()) {
+          timer = setInterval(advance, INTERVAL);
+        }
+      }
+
+      function setPaused(next) {
+        if (userPaused === next) return;
+        userPaused = next;
+        updateToggleUI();
+        if (userPaused) {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        } else {
+          playActiveMedia(current);
+          restartTimer();
+        }
+      }
+
+      window.pauseHero = () => setPaused(true);
+      window.playHero  = () => setPaused(false);
+
+      const sentinel = document.getElementById('heroSentinel');
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        document.body.classList.toggle('hero-out', !inView);
+        if (inView) { playActiveMedia(current); restartTimer(); }
+        else {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        }
+      }, { root: null, threshold: 0, rootMargin: '0px 0px -1px 0px' }).observe(sentinel);
+
+      document.addEventListener('visibilitychange', () => {
+        tabVisible = !document.hidden;
+        if (!tabVisible) {
+          if (timer) clearInterval(timer);
+          timer = null;
+          pauseAllMedia();
+        } else if (inView) {
+          playActiveMedia(current);
+          restartTimer();
+        }
+      });
+
+      window.rebuildHeroSlideshow = buildSlideshow;
+    })();
+
+    const cache = {};
+    const body = document.body;
+    const contentEl = document.getElementById('content');
+    const inner = document.getElementById('content-inner');
+    const heroTitle = document.getElementById('hero-title');
+    const heroSubtitle = document.getElementById('hero-subtitle');
+
+    function hasSubstantialContent(html) {
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const title = temp.querySelector('.pagetitle');
+      if (title) title.remove();
+      const text = (temp.textContent || '').replace(/\s+/g, ' ').trim();
+      return text.length > 120;
+    }
+
+    async function load(page) {
+      if (cache[page]) return cache[page];
+
+      try {
+        const res = await fetch(`content/${page}.md`);
+        if (!res.ok) throw new Error(res.status);
+        const raw = await res.text();
+
+        const meta = {};
+        const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+        if (fm) {
+          fm[1].split(/\r?\n/).forEach(line => {
+            const i = line.indexOf(':');
+            if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+          });
+        }
+
+        const bodyMd = raw.replace(/^---[\s\S]*?---\r?\n/, '');
+        const html = (typeof marked.parse === 'function')
+          ? marked.parse(bodyMd)
+          : marked(bodyMd);
+
+        const imageField = meta.image || '';
+        const imageList = imageField
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .map(src => ({ src, type: 'image' }));
+
+        return (cache[page] = {
+          html,
+          title: meta.title || page,
+          subtitle: meta.subtitle || '',
+          imageList,
+          alt: meta.alt || '',
+          substantial: hasSubstantialContent(html)
+        });
+      } catch {
+        const fallback = (typeof marked.parse === 'function')
+          ? marked.parse('# 404\n\nPage not found.')
+          : marked('# 404\n\nPage not found.');
+        return (cache[page] = {
+          html: fallback,
+          title: '404',
+          subtitle: '',
+          imageList: [],
+          alt: '',
+          substantial: true
+        });
+      }
+    }
+
+    async function show(page, push = true) {
+      const data = await load(page);
+
+      heroTitle.textContent = data.title;
+      heroSubtitle.textContent = data.subtitle;
+      body.className = page;
+
+      if (typeof window.rebuildHeroSlideshow === 'function') {
+        window.rebuildHeroSlideshow(data.imageList || []);
+      }
+
+      if (data.substantial) {
+        inner.innerHTML = data.html;
+        contentEl.classList.add('is-visible');
+      } else {
+        inner.innerHTML = '';
+        contentEl.classList.remove('is-visible');
+      }
+
+      if (push) history.pushState(null, '', `#!${page}`);
+    }
+
+    document.addEventListener('click', e => {
+      const link = e.target.closest('a[href^="#!"]');
+      if (!link) return;
+      e.preventDefault();
+      show(link.getAttribute('href').slice(2));
+    });
+
+    window.addEventListener('popstate', () => {
+      show(location.hash.slice(2) || 'home', false);
+    });
+
+    show(location.hash.slice(2) || 'home', false);
+  });
+  </script>
 </body>
 </html>
