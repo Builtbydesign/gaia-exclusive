@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaia Exclusive · private villas & lodges</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background-color: #faf8f5;
+            color: #2e2e2e;
+            line-height: 1.6;
+        }
+
+        /* Main nav */
+        .main-nav {
+            background-color: #ffffff;
+            border-bottom: 1px solid #e6dfd7;
+            padding: 1.2rem 2rem;
+        }
+
+        .main-nav__container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 400;
+            letter-spacing: 2px;
+            color: #2e2e2e;
+            text-decoration: none;
+            font-family: 'Times New Roman', serif;
+            border-right: 1px solid #ddd6ce;
+            padding-right: 1.5rem;
+            margin-right: 1rem;
+        }
+
+        .main-nav__links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem 2rem;
+            list-style: none;
+        }
+
+        .main-nav__links a {
+            text-decoration: none;
+            color: #3e3e3e;
+            font-size: 1rem;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            transition: color 0.2s;
+            border-bottom: 1px solid transparent;
+            padding-bottom: 2px;
+        }
+
+        .main-nav__links a:hover {
+            color: #000;
+            border-bottom-color: #b3a292;
+        }
+
+        /* Sub nav – per villa */
+        .sub-nav {
+            background-color: #f3efe9;
+            border-bottom: 1px solid #dcd3c8;
+            padding: 0.6rem 2rem;
+        }
+
+        .sub-nav__container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.5rem 2.5rem;
+        }
+
+        .villa-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #6b5e51;
+            font-weight: 400;
+            border-right: 1px solid #cec3b6;
+            padding-right: 1.2rem;
+        }
+
+        .sub-nav__links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem 2rem;
+            list-style: none;
+        }
+
+        .sub-nav__links a {
+            text-decoration: none;
+            font-size: 0.95rem;
+            color: #4a3f35;
+            padding: 0.2rem 0;
+            transition: color 0.2s;
+            border-bottom: 1px solid transparent;
+        }
+
+        .sub-nav__links a:hover {
+            color: #000;
+            border-bottom-color: #b3a292;
+        }
+
+        /* Hero / intro section */
+        .hero {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 4rem 2rem 2.5rem;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 300;
+            letter-spacing: 4px;
+            color: #2e2e2e;
+            font-family: 'Times New Roman', serif;
+            margin-bottom: 0.25rem;
+        }
+
+        .hero .subhead {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            color: #8b7b6b;
+            margin-top: 0.25rem;
+        }
+
+        .hero .collection {
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            color: #b3a292;
+            margin: 2rem 0 1.2rem;
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 0 auto 1.5rem;
+            font-size: 1.1rem;
+            color: #4a443e;
+            font-weight: 300;
+        }
+
+        .hero p:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .hero .cta-note {
+            font-size: 1rem;
+            color: #6b5e51;
+            margin-top: 2rem;
+            font-style: italic;
+        }
+
+        /* Villa cards / collection grid (simulated) */
+        .collection-grid {
+            max-width: 1280px;
+            margin: 2rem auto 4rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 2rem;
+        }
+
+        .villa-card {
+            background: #ffffff;
+            border: 1px solid #e6dfd7;
+            padding: 1.8rem 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .villa-card:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+        }
+
+        .villa-card h3 {
+            font-size: 1.2rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            color: #2e2e2e;
+            margin-bottom: 0.5rem;
+            font-family: 'Times New Roman', serif;
+        }
+
+        .villa-card .villa-sub {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: #8b7b6b;
+            letter-spacing: 2px;
+            margin-bottom: 1.2rem;
+        }
+
+        .villa-card p {
+            font-size: 0.95rem;
+            color: #5a524a;
+            margin-bottom: 1.8rem;
+        }
+
+        .villa-card .card-links {
+            display: flex;
+            gap: 1.2rem;
+            font-size: 0.9rem;
+        }
+
+        .villa-card .card-links a {
+            text-decoration: none;
+            color: #3e3e3e;
+            border-bottom: 1px solid #dcd3c8;
+            padding-bottom: 2px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+
+        .villa-card .card-links a:hover {
+            color: #000;
+            border-bottom-color: #b3a292;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #e6dfd7;
+            font-size: 0.9rem;
+            color: #7b7167;
+            background-color: #ffffff;
+        }
+
+        /* small adjustments */
+        @media (max-width: 700px) {
+            .main-nav__container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .logo {
+                border-right: none;
+                padding-right: 0;
+                margin-right: 0;
+            }
+
+            .sub-nav__container {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.4rem;
+            }
+
+            .villa-label {
+                border-right: none;
+                padding-right: 0;
+                font-size: 0.8rem;
+            }
+
+            .hero h1 {
+                font-size: 2.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MAIN NAVIGATION -->
+    <nav class="main-nav">
+        <div class="main-nav__container">
+            <a href="#" class="logo">GAIA EXCLUSIVE</a>
+            <ul class="main-nav__links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">Villas</a></li>
+                <li><a href="#">Journal</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- SUB NAVIGATION · PER VILLA (About & Activities) -->
+    <div class="sub-nav">
+        <div class="sub-nav__container">
+            <span class="villa-label">Villa Ndura</span>
+            <ul class="sub-nav__links">
+                <li><a href="#">About</a></li>
+                <li><a href="#">Activities</a></li>
+            </ul>
+            <!-- Optional: more villa labels can be added, but we keep one clearly visible.
+                 In the collection grid each villa has its own links, but the sub-nav is 
+                 a global selector for the currently viewed villa. We show one example. -->
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <section class="hero">
+            <h1>Gaia Exclusive</h1>
+            <div class="subhead">Private high-end villas</div>
+            <div class="collection">— COLLECTION —</div>
+            <p>Private high-end villas and lodges in Tanzania</p>
+            <p>A carefully chosen collection of intimate places to stay — from the Arusha highlands and the edge of the Serengeti to a private island on Lake Victoria and the Indian Ocean coast.</p>
+            <p>Each property is selected for privacy, character, and a genuine sense of place. Ideal for couples, families, and small groups who prefer something more exclusive than a conventional lodge.</p>
+            <p class="cta-note">Explore the collection using the links above, or get in touch to plan your stay.</p>
+        </section>
+
+        <!-- VILLA CARDS - each card contains About & Activities links (consistent with sub-nav) -->
+        <div class="collection-grid">
+            <div class="villa-card">
+                <h3>Villa Ndura</h3>
+                <div class="villa-sub">Arusha highlands</div>
+                <p>Panoramic views, private gardens, and serene interiors. A highland retreat designed for slow mornings and cool evenings.</p>
+                <div class="card-links">
+                    <a href="#">About</a>
+                    <a href="#">Activities</a>
+                </div>
+            </div>
+            <div class="villa-card">
+                <h3>Serengeti Edge</h3>
+                <div class="villa-sub">Serengeti plains</div>
+                <p>Intimate camp on the edge of the endless plains. Wildlife encounters and starlit dinners in a private concession.</p>
+                <div class="card-links">
+                    <a href="#">About</a>
+                    <a href="#">Activities</a>
+                </div>
+            </div>
+            <div class="villa-card">
+                <h3>Lake Victoria Island</h3>
+                <div class="villa-sub">Private island</div>
+                <p>Exclusive-use island with a single villa. Boat excursions, birdwatching, and absolute privacy on the water.</p>
+                <div class="card-links">
+                    <a href="#">About</a>
+                    <a href="#">Activities</a>
+                </div>
+            </div>
+            <div class="villa-card">
+                <h3>Indian Ocean Retreat</h3>
+                <div class="villa-sub">Coastal sanctuary</div>
+                <p>Beachfront villa with direct access to white sand. Dhow sailing, snorkeling, and barefoot luxury.</p>
+                <div class="card-links">
+                    <a href="#">About</a>
+                    <a href="#">Activities</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>Gaia Exclusive · private villas & lodges in Tanzania</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem;">&copy; 2025 — crafted for the quiet traveller</p>
+    </footer>
+
+</body>
+</html>
