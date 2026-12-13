@@ -8,9 +8,8 @@ image: assets/horse_riding/wide3.jpeg, assets/horse_riding/wide2.jpeg, assets/ho
 <div class="pagetitle">
 <p>- A GAIA EXCLUSIVE EXPERIENCE -</p>
 <h1><b>Nakweni</b> Porini</h1>
-<p>HORSE SAFARIS</p>
-
-<h2>Ride the Serengeti's wild edges</h2>
+<h2>HORSE SAFARIS</h2>
+<b>Ride the Serengeti's wild edges</b>
 <p>THE ONLY HORSEBACK SAFARI OUTFIT ON THIS STRETCH OF THE SERENGETI</p>
 </div>
 
