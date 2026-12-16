@@ -10,8 +10,6 @@ image: assets/swahili_villa/1.jpg, assets/swahili_villa/2.jpg, assets/swahili_vi
 <p>PANGANI · INDIAN OCEAN</p>
 </div>
 
-![Swahili Beach Villa on the Pangani coast](assets/swahili_villa/1.jpg)
-
 A two-storey Swahili-style villa standing directly on the beach at Pangani, where the river meets the Indian Ocean. Whitewashed walls, carved doors, deep verandas and a rooftop terrace — the villa is yours alone, with the sand at your doorstep and the sea in constant view.
 
 <div class="stats">
