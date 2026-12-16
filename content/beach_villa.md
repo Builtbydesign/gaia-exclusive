@@ -47,4 +47,3 @@ Couples and families · post-safari beach time · travellers who want a private 
 
 Fly into Tanga or Kilimanjaro, then road transfer to Pangani · coastal transfers and timings arranged with your stay
 
-[![Swahili Beach Villa](https://gaia-exclusive.com/assets/swahili_villa/1.jpg)](https://gaia-exclusive.com/flipbook.html#beach_villa_pics)
