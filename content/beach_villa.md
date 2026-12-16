@@ -4,6 +4,7 @@ subtitle: Pangani, Indian Ocean
 type: place
 image: assets/swahili_villa/1.jpg, assets/swahili_villa/2.jpg, assets/swahili_villa/3.jpg, assets/swahili_villa/4.jpg, assets/swahili_villa/5.jpg, assets/swahili_villa/6.jpg, assets/swahili_villa/7.jpg, assets/swahili_villa/8.jpg, assets/swahili_villa/9.jpg
 ---
+
 <div class="pagetitle">
 <p>- A GAIA EXCLUSIVE VILLA -</p>
 <h1><b>Swahili</b> Beach Villa</h1>
