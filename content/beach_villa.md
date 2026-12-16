@@ -4,31 +4,37 @@ subtitle: Pangani, Indian Ocean
 type: place
 image: assets/swahili_villa/1.jpg, assets/swahili_villa/2.jpg, assets/swahili_villa/3.jpg, assets/swahili_villa/4.jpg, assets/swahili_villa/5.jpg, assets/swahili_villa/6.jpg, assets/swahili_villa/7.jpg, assets/swahili_villa/8.jpg, assets/swahili_villa/9.jpg
 ---
-
 <div class="pagetitle">
-<p>- A GAIA EXCLUSIVE CAMP -</p>
-<h1>Beach Under Canvas</h1>
+<p>- A GAIA EXCLUSIVE VILLA -</p>
+<h1><b>Swahili</b> Beach Villa</h1>
 <p>PANGANI · INDIAN OCEAN</p>
 </div>
 
-**Beach Under Canvas** is a small, private tented camp on the Pangani coast — where the river meets the Indian Ocean. Canvas, sand and sea air; a handful of tents set for exclusive or near-exclusive use, with the beach as the main stage.
+![Swahili Beach Villa on the Pangani coast](assets/swahili_villa/1.jpg)
+
+A two-storey Swahili-style villa standing directly on the beach at Pangani, where the river meets the Indian Ocean. Whitewashed walls, carved doors, deep verandas and a rooftop terrace — the villa is yours alone, with the sand at your doorstep and the sea in constant view.
 
 <div class="stats">
-  <div class="stat"><h2>Tented camp</h2><p>Canvas on the coast</p></div>
-  <div class="stat"><h2>Pangani</h2><p>River mouth · Indian Ocean</p></div>
-  <div class="stat"><h2>Private feel</h2><p>Small scale, unhurried</p></div>
-  <div class="stat"><h2>Beach days</h2><p>Swim, walk, sail, rest</p></div>
+  <div class="stat"><h2>2 storeys</h2><p>Swahili-style beach villa</p></div>
+  <div class="stat"><h2>Beachfront</h2><p>Direct access to the sand</p></div>
+  <div class="stat"><h2>Rooftop terrace</h2><p>Views over the Indian Ocean</p></div>
+  <div class="stat"><h2>Exclusive use</h2><p>One party at a time</p></div>
 </div>
 
-This is the coastal chapter of a Tanzania journey: salt water after the dust of the bush, long horizons, and nights under canvas with the sound of the sea. Ideal at the end of a safari, or as a short, quiet escape on its own.
+The ground floor opens onto a shaded veranda facing the water, with living and dining spaces designed for slow, salty days. Upstairs, bedrooms open to sea breezes and a rooftop terrace made for sundowners. The architecture is classic Swahili coast — thick walls, high ceilings, carved timber, and a palette of white, coral and blue.
 
-## Why Beach Under Canvas
+## Why Swahili Beach Villa
 
-- Tented camp on the Pangani shoreline — simple, atmospheric, close to the water.
-- Small scale and a private, unhurried feel.
-- Swimming, beach walks, dhow time and coastal village life nearby.
-- A clear contrast to the northern parks and island bush.
-- Easy to pair with a Serengeti or Arusha stay as a beach finale.
+- A genuine Swahili-style villa, two storeys, right on the beach.
+- Exclusive use — the villa and its verandas are yours alone.
+- Rooftop terrace with open views over the Indian Ocean.
+- Direct beach access — step from the veranda onto the sand.
+- Pangani river mouth and coastal village life nearby.
+- A natural beach finale after a northern safari.
+
+## The Villa
+
+Two storeys of coastal living: a shaded ground-floor veranda and living space, upstairs bedrooms with sea breezes, and a rooftop terrace for sunsets. Interiors are calm and whitewashed, with Swahili carved detail and timber floors.
 
 ## The Setting
 
@@ -36,12 +42,10 @@ Pangani coast · river mouth and open ocean · sandy shore and coastal light · 
 
 ## Best For
 
-Couples and small groups · post-safari beach time · travellers who prefer canvas and sand over a large resort
-
-## The Stay
-
-Comfortable tents, thoughtful camp service, and a rhythm set by the tide. Meals and boat or beach plans are arranged around your party. The emphasis is on the shore, the water and time to do very little.
+Couples and families · post-safari beach time · travellers who want a private house on the water rather than a resort
 
 ## Getting There
 
 Fly into Tanga or Kilimanjaro, then road transfer to Pangani · coastal transfers and timings arranged with your stay
+
+[![Swahili Beach Villa](https://gaia-exclusive.com/assets/swahili_villa/1.jpg)](https://gaia-exclusive.com/flipbook.html#beach_villa_pics)
