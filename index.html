@@ -6,7 +6,6 @@
   <title>gaia · exclusive</title>
 
   <link rel="preload" href="font/Montserrat-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="font/LibreBaskerville-Regular.otf" as="font" type="font/otf" crossorigin>
 
   <style>
     @font-face {
@@ -14,22 +13,15 @@
       src: url('font/Montserrat-Regular.ttf') format('truetype');
       font-display: swap;
     }
-    @font-face {
-      font-family: 'Libre Baskerville';
-      src: url('font/LibreBaskerville-Regular.otf') format('opentype');
-      font-display: swap;
-    }
 
     :root {
-      --bg: #222;
+      --bg: #141414;
       --text: #eee;
       --accent: #eee;
       --accent-muted: #999;
-      --content-bg: rgba(0, 0, 0, 0.82);
       --header-shadow: 0 0 9px #000;
       --text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
       --font-sans: 'Montserrat', system-ui, -apple-system, sans-serif;
-      --font-serif: 'Libre Baskerville', Georgia, serif;
       --content-max: 680px;
       --nav-width: 240px;
       --space: 1.5rem;
@@ -90,9 +82,7 @@
       line-height: 1.65;
       width: var(--nav-width);
     }
-    .nav-list li { 
-      text-indent: 1em;
-    }
+    .nav-list li { text-indent: 1em; }
 
     .nav-list a[aria-current="page"] {
       font-weight: 600;
@@ -121,10 +111,7 @@
       opacity: 0.85;
     }
 
-    #subnav, .textbox .nav-list {
-      margin: 0;
-      padding: 0;
-    }
+    #subnav, .textbox .nav-list { margin: 0; padding: 0; }
     #subnav {
       width: 100%;
       display: block;
@@ -224,7 +211,6 @@
       max-height: 0;
       overflow: hidden;
       padding: 0 var(--space);
-      background: var(--content-bg);
       transition: max-height var(--ease), padding var(--ease);
     }
     .content.is-visible {
@@ -303,6 +289,9 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+    #content-inner p:has(+ [data-gallery]) { margin-bottom: 0; }
+    #content-inner [data-gallery] + p { margin-top: 0; }
+    #content-inner [data-gallery] + [data-gallery] { margin-top: 0; }
 
     .stats {
       display: grid;
@@ -328,6 +317,81 @@
     @media (max-width: 600px) {
       .cols { grid-template-columns: 1fr; gap: 1.2rem 0; }
     }
+
+[data-gallery] {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  position: relative;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.gallery-placeholder {
+  position: relative;
+  width: 100%;
+  cursor: pointer;
+  overflow: hidden;
+}
+.gallery-placeholder img {
+  position: absolute;
+  top: 0; left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(0.465);
+  transition: all 0.1s ease-in-out;
+}
+.gallery-placeholder.loading img { opacity: 0.45; }
+
+.gallery-placeholder .gallery-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  pointer-events: none;
+  text-shadow: 0 0 4px #000;
+}
+
+.gallery-stage {
+  position: relative; 
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+.gallery-stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  cursor: grab;
+}
+.gallery-stage canvas:active { cursor: grabbing; }
+
+.gallery-error {
+  padding: 1rem;
+  color: var(--accent-muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+footer {
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding-bottom: 1em;
+  color: #ccc;
+  opacity: 0.6;
+}
+footer.hide {display: none;}
   </style>
 </head>
 <body>
@@ -368,12 +432,20 @@
     <div id="content-inner"></div>
   </section>
 
+  <footer id="footer">&copy;</footer>
+
   <script src="js/marked.js" defer></script>
+
+  <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+  </script>
+
   <script>
   (() => {
     'use strict';
 
     const $ = id => document.getElementById(id);
+    const pagefooter = $('footer');
     const slidesEl = $('heroSlides');
     const dotsEl = $('heroDots');
     const contentEl = $('content');
@@ -399,31 +471,23 @@
       userPaused: false,
       currentPage: null,
       contentOpen: false,
-      lastImageKey: ''
+      lastImageKey: '',
+      galleryBooks: new Map()
     };
 
     const cache = new Map();
 
     function clearTimer() {
-      if (state.timer) {
-        clearInterval(state.timer);
-        state.timer = null;
-      }
+      if (state.timer) { clearInterval(state.timer); state.timer = null; }
     }
 
     function canPlay() {
-      return !reducedMotion &&
-        !state.userPaused &&
-        state.inView &&
-        state.tabVisible &&
-        state.slides.length > 1;
+      return !reducedMotion && !state.userPaused && state.inView &&
+        state.tabVisible && state.slides.length > 1;
     }
 
     function pauseAllVideos() {
-      state.slides.forEach(s => {
-        const v = s.querySelector('video');
-        if (v) v.pause();
-      });
+      state.slides.forEach(s => { const v = s.querySelector('video'); if (v) v.pause(); });
     }
 
     function syncMedia(index) {
@@ -432,17 +496,13 @@
         if (!v) return;
         if (i === index && !state.userPaused && state.inView && state.tabVisible) {
           v.play().catch(() => {});
-        } else {
-          v.pause();
-        }
+        } else v.pause();
       });
     }
 
     function restartTimer() {
       clearTimer();
-      if (canPlay()) {
-        state.timer = setInterval(() => goTo(state.current + 1), INTERVAL);
-      }
+      if (canPlay()) state.timer = setInterval(() => goTo(state.current + 1), INTERVAL);
     }
 
     function updateToggleUI() {
@@ -456,19 +516,15 @@
       const total = state.slides.length;
       if (!total) return;
       const next = ((index % total) + total) % total;
-
       state.slides[state.current].classList.remove('active');
       state.slides[state.current].setAttribute('aria-hidden', 'true');
       state.dots[state.current].classList.remove('active');
       state.dots[state.current].setAttribute('aria-current', 'false');
-
       state.current = next;
-
       state.slides[next].classList.add('active');
       state.slides[next].setAttribute('aria-hidden', 'false');
       state.dots[next].classList.add('active');
       state.dots[next].setAttribute('aria-current', 'true');
-
       syncMedia(next);
       restartTimer();
     }
@@ -477,96 +533,60 @@
       if (state.userPaused === next) return;
       state.userPaused = next;
       updateToggleUI();
-      if (next) {
-        clearTimer();
-        pauseAllVideos();
-      } else {
-        syncMedia(state.current);
-        restartTimer();
-      }
+      if (next) { clearTimer(); pauseAllVideos(); }
+      else { syncMedia(state.current); restartTimer(); }
     }
 
     function buildSlideshow(items) {
       const list = Array.isArray(items) ? items : [];
       const key = list.map(i => i.src).join('|');
-
       if (key && key === state.lastImageKey && state.slides.length === list.length) {
-        restartTimer();
-        return;
+        restartTimer(); return;
       }
       state.lastImageKey = key;
-
-      slidesEl.innerHTML = '';
-      dotsEl.innerHTML = '';
-      state.slides = [];
-      state.dots = [];
-      state.current = 0;
-      clearTimer();
-
+      slidesEl.innerHTML = ''; dotsEl.innerHTML = '';
+      state.slides = []; state.dots = []; state.current = 0; clearTimer();
       if (!list.length) {
-        dotsEl.className = 'hero-dots hide';
-        dotsEl._toggle = null;
-        return;
+        dotsEl.className = 'hero-dots hide'; dotsEl._toggle = null; return;
       }
-
       list.forEach((item, i) => {
         const slide = document.createElement('div');
         slide.className = 'slide' + (i === 0 ? ' active' : '');
         slide.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
-
         if (item.type === 'video') {
           const v = document.createElement('video');
-          v.src = item.src;
-          v.muted = true;
-          v.loop = true;
-          v.playsInline = true;
-          v.setAttribute('muted', '');
-          v.setAttribute('playsinline', '');
+          v.src = item.src; v.muted = true; v.loop = true; v.playsInline = true;
+          v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
           if (i === 0 && !reducedMotion && !state.userPaused) v.autoplay = true;
           slide.appendChild(v);
         } else {
           const img = document.createElement('img');
-          img.src = item.src;
-          img.alt = item.alt || '';
-          img.loading = i === 0 ? 'eager' : 'lazy';
-          img.decoding = 'async';
+          img.src = item.src; img.alt = item.alt || '';
+          img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
           slide.appendChild(img);
         }
-
-        slidesEl.appendChild(slide);
-        state.slides.push(slide);
-
+        slidesEl.appendChild(slide); state.slides.push(slide);
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
         dot.setAttribute('aria-current', i === 0 ? 'true' : 'false');
         if (i === 0) dot.classList.add('active');
         dot.addEventListener('click', () => goTo(i));
-        dotsEl.appendChild(dot);
-        state.dots.push(dot);
+        dotsEl.appendChild(dot); state.dots.push(dot);
       });
-
       const multi = list.length > 1;
       dotsEl.className = multi ? 'hero-dots' : 'hero-dots hide';
-
       if (multi) {
         const t = document.createElement('button');
-        t.type = 'button';
-        t.className = 'hero-toggle';
+        t.type = 'button'; t.className = 'hero-toggle';
         t.setAttribute('aria-label', 'Pause slideshow');
         t.innerHTML =
           '<svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' +
           '<svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
         t.addEventListener('click', () => setPaused(!state.userPaused));
-        dotsEl.appendChild(t);
-        dotsEl._toggle = t;
-      } else {
-        dotsEl._toggle = null;
-      }
-
-      updateToggleUI();
-      syncMedia(0);
-      restartTimer();
+        dotsEl.appendChild(t); dotsEl._toggle = t;
+      } else dotsEl._toggle = null;
+      updateToggleUI(); syncMedia(0); restartTimer();
     }
 
     window.pauseHero = () => setPaused(true);
@@ -583,41 +603,26 @@
     (() => {
       let x0 = null;
       const threshold = 40;
-      slidesEl.addEventListener('touchstart', e => {
-        x0 = e.changedTouches[0].clientX;
-      }, { passive: true });
+      slidesEl.addEventListener('touchstart', e => { x0 = e.changedTouches[0].clientX; }, { passive: true });
       slidesEl.addEventListener('touchend', e => {
         if (x0 === null || state.slides.length < 2) return;
-        const dx = e.changedTouches[0].clientX - x0;
-        x0 = null;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
         if (Math.abs(dx) < threshold) return;
-        if (dx < 0) goTo(state.current + 1);
-        else goTo(state.current - 1);
+        if (dx < 0) goTo(state.current + 1); else goTo(state.current - 1);
       }, { passive: true });
     })();
 
     new IntersectionObserver(([entry]) => {
       state.inView = entry.isIntersecting;
       body.classList.toggle('hero-out', !state.inView);
-      if (state.inView) {
-        syncMedia(state.current);
-        restartTimer();
-      } else {
-        clearTimer();
-        pauseAllVideos();
-      }
-    }, { threshold: 0, rootMargin: '0px 0px -1px 0px' })
-      .observe($('heroSentinel'));
+      if (state.inView) { syncMedia(state.current); restartTimer(); }
+      else { clearTimer(); pauseAllVideos(); }
+    }, { threshold: 0, rootMargin: '0px 0px -1px 0px' }).observe($('heroSentinel'));
 
     document.addEventListener('visibilitychange', () => {
       state.tabVisible = !document.hidden;
-      if (!state.tabVisible) {
-        clearTimer();
-        pauseAllVideos();
-      } else if (state.inView) {
-        syncMedia(state.current);
-        restartTimer();
-      }
+      if (!state.tabVisible) { clearTimer(); pauseAllVideos(); }
+      else if (state.inView) { syncMedia(state.current); restartTimer(); }
     });
 
     function parseFrontMatter(raw) {
@@ -650,7 +655,6 @@
 
     async function load(page) {
       if (cache.has(page)) return cache.get(page);
-
       try {
         const res = await fetch(`content/${page}.md`);
         if (!res.ok) throw new Error(String(res.status));
@@ -658,43 +662,175 @@
         const { meta, body } = parseFrontMatter(raw);
         const html = parseMarkdown(body);
         const imageList = (meta.image || '')
-          .split(',')
-          .map(s => s.trim())
-          .filter(Boolean)
-          .map(src => ({
-            src,
-            type: /\.(mp4|webm|ogg)(\?|$)/i.test(src) ? 'video' : 'image'
-          }));
-
-        const entry = {
-          html,
-          title: meta.title || page,
-          subtitle: meta.subtitle || '',
-          imageList,
-          meta
-        };
+          .split(',').map(s => s.trim()).filter(Boolean)
+          .map(src => ({ src, type: /\.(mp4|webm|ogg)(\?|$)/i.test(src) ? 'video' : 'image' }));
+        const entry = { html, title: meta.title || page, subtitle: meta.subtitle || '', imageList, meta };
         cache.set(page, entry);
         return entry;
       } catch {
         const entry = {
           html: parseMarkdown('# 404\n\nPage not found.'),
-          title: '404',
-          subtitle: '',
-          imageList: [],
-          meta: {}
+          title: '404', subtitle: '', imageList: [], meta: {}
         };
         cache.set(page, entry);
         return entry;
       }
     }
 
+    function parseGalleryFrontMatter(raw) {
+      const meta = Object.create(null);
+      const photos = [];
+      const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (!m) return { meta, photos };
+      let inPhotos = false;
+      for (const line of m[1].split(/\r?\n/)) {
+        const lm = line.match(/^\s*-\s+(.+)$/);
+        if (inPhotos && lm) { photos.push(lm[1].trim()); continue; }
+        const kv = line.match(/^(\w+):\s*(.*)$/);
+        if (kv) {
+          const k = kv[1], v = kv[2].trim();
+          meta[k] = v;
+          inPhotos = k === 'photos';
+        }
+      }
+      return { meta, photos };
+    }
+
+    async function loadGallery(slug) {
+      const res = await fetch(`content/${slug}.md`);
+      if (!res.ok) throw new Error(`Could not load gallery "${slug}" (${res.status})`);
+      const raw = await res.text();
+      const { meta, photos } = parseGalleryFrontMatter(raw);
+      let dir = meta.directory || '';
+      if (dir && !dir.endsWith('/')) dir += '/';
+      if (!dir || !photos.length) {
+        throw new Error(`Gallery "${slug}" is missing directory or photos`);
+      }
+      return { title: meta.title || slug, directory: dir, photos };
+    }
+
+    function probeImage(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          if (!img.naturalWidth || !img.naturalHeight) {
+            reject(new Error(`Image has zero dimensions: ${url}`)); return;
+          }
+          resolve({
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            aspect: img.naturalWidth / img.naturalHeight
+          });
+        };
+        img.onerror = () => reject(new Error(`Could not load image: ${url}`));
+        img.src = url;
+      });
+    }
+
+    function measureWidth(el) {
+      const rect = el.getBoundingClientRect();
+      return rect.width || el.clientWidth || (inner.clientWidth || 680);
+    }
+
+    async function mountGallerySlots(root = inner) {
+      const slots = root.querySelectorAll('[data-gallery]');
+      if (!slots.length) return;
+
+      const { FlipBook, THREE } = await window.__flipbookReady;
+
+      for (const slot of slots) {
+        if (slot._galleryMounted) continue;
+        slot._galleryMounted = true;
+
+        const slug = slot.dataset.gallery;
+        if (!slug) continue;
+
+        try {
+          const gallery = await loadGallery(slug);
+          const firstUrl = gallery.directory + gallery.photos[0];
+          const size = await probeImage(firstUrl);
+
+          const width = measureWidth(slot);
+          const height = Math.max(1, Math.round(width * (size.height / size.width)));
+
+          const placeholder = document.createElement('div');
+          placeholder.className = 'gallery-placeholder';
+          placeholder.style.height = height + 'px';
+          placeholder.innerHTML =
+            `<img src="${firstUrl}" alt="${gallery.title}" loading="lazy" decoding="async">` +
+            `<span class="gallery-hint">Open gallery</span>`;
+          slot.replaceChildren(placeholder);
+
+          placeholder.addEventListener('click', async () => {
+            const hint = placeholder.querySelector('.gallery-hint');
+            if (hint) hint.textContent = 'Loading…';
+            placeholder.classList.add('loading');
+
+            try {
+              const loader = new THREE.TextureLoader();
+              const textures = [];
+              for (const file of gallery.photos) {
+                const tex = await loader.loadAsync(gallery.directory + file);
+                tex.colorSpace = THREE.SRGBColorSpace;
+                tex.anisotropy = 8;
+                textures.push(tex);
+              }
+
+              if (textures.length > 1) {
+                const w0 = textures[0].image.width;
+                const h0 = textures[0].image.height;
+                for (let i = 1; i < textures.length; i++) {
+                  const im = textures[i].image;
+                  if (im.width !== w0 || im.height !== h0) {
+                    throw new Error(
+                      `Image size mismatch in "${slug}": "${gallery.photos[i]}" is ${im.width}×${im.height}, expected ${w0}×${h0}`
+                    );
+                  }
+                }
+              }
+
+              const stage = document.createElement('div');
+              stage.className = 'gallery-stage';
+
+              const w = measureWidth(slot);
+              const h = Math.max(1, Math.round(w * (size.height / size.width)));
+              stage.style.height = h + 'px';
+
+              slot.replaceChildren(stage);
+
+              const book = new FlipBook(stage, textures, size.aspect, () => {});
+              state.galleryBooks.set(slot, book);
+
+              book.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+              book.renderer.setSize(w, h, false);
+              book.canvas.style.width = '100%';
+              book.canvas.style.height = '100%';
+              book.dirty = true;
+
+              requestAnimationFrame(() => book.resize());
+            } catch (err) {
+              console.error(`Gallery "${slug}" failed:`, err);
+              slot.innerHTML = `<div class="gallery-error">Could not load gallery "${slug}".</div>`;
+            }
+          }, { once: true });
+        } catch (err) {
+          console.error(`Gallery "${slug}" failed:`, err);
+          slot.innerHTML = `<div class="gallery-error">Could not load gallery "${slug}".</div>`;
+        }
+      }
+    }
+
+    function disposeGalleryBooks() {
+      for (const [, book] of state.galleryBooks) {
+        try { book.dispose(); } catch {}
+      }
+      state.galleryBooks.clear();
+    }
+
     function resolveSubnav(page, meta, placeMeta) {
       const pm = placeMeta || {};
       if (meta.type === 'place') {
-        return {
-          about: meta.about || page,
-          activities: meta.activities || null
-        };
+        return { about: meta.about || page, activities: meta.activities || null };
       }
       return {
         about: meta.about || pm.about || null,
@@ -704,12 +840,8 @@
 
     function renderSubnav(nav, visible) {
       const parts = [];
-      if (nav.about) {
-        parts.push(`<li><a href="#!${nav.about}">about</a></li>`);
-      }
-      if (nav.activities) {
-        parts.push(`<li><a href="#!${nav.activities}">activities</a></li>`);
-      }
+      if (nav.about) parts.push(`<li><a href="#!${nav.about}">about</a></li>`);
+      if (nav.activities) parts.push(`<li><a href="#!${nav.activities}">activities</a></li>`);
       subnavEl.innerHTML = parts.join('');
       subnavEl.hidden = !(visible && parts.length);
     }
@@ -726,11 +858,12 @@
 
     function setDocumentTitle(title) {
       document.title = title && title !== 'Gaia Exclusive'
-        ? `${title} · gaia exclusive`
-        : 'gaia · exclusive';
+        ? `${title} · gaia exclusive` : 'gaia · exclusive';
     }
 
     function revealContent(html, open) {
+      disposeGalleryBooks();
+
       if (open) {
         inner.innerHTML = html;
         inner.querySelectorAll('img').forEach(img => {
@@ -740,14 +873,13 @@
         });
         contentEl.classList.add('is-visible');
         state.contentOpen = true;
+        mountGallerySlots(inner);
+        pagefooter.classList = '';
       } else {
-        if (!state.contentOpen) {
-          inner.innerHTML = '';
-          return;
-        }
         inner.innerHTML = '';
         contentEl.classList.remove('is-visible');
         state.contentOpen = false;
+        pagefooter.classList = 'hide';
       }
     }
 
@@ -764,11 +896,7 @@
       });
     }
 
-    async function show(page, {
-      push = true,
-      scroll = false,
-      revealPlaceBody = false
-    } = {}) {
+    async function show(page, { push = true, scroll = false, revealPlaceBody = false } = {}) {
       const data = await load(page);
       const meta = data.meta || {};
       state.currentPage = page;
@@ -786,12 +914,9 @@
       const inPlaceContext = meta.type === 'place' || Boolean(meta.place || placeMeta);
       renderSubnav(resolveSubnav(page, meta, placeMeta), inPlaceContext);
       markActivePlace(page, meta);
-
       buildSlideshow(data.imageList);
 
-      const textLen = data.html
-        ? data.html.replace(/<[^>]+>/g, '').trim().length
-        : 0;
+      const textLen = data.html ? data.html.replace(/<[^>]+>/g, '').trim().length : 0;
       const substantial = textLen > CONTENT_MIN;
       const open = substantial && (meta.type !== 'place' || revealPlaceBody);
 
@@ -806,21 +931,14 @@
       const link = e.target.closest('a[href^="#!"]');
       if (!link) return;
       e.preventDefault();
-
       const target = link.getAttribute('href').slice(2);
       const label = link.textContent.trim().toLowerCase();
       const wantsBody = label === 'about' || label === 'activities';
-
       if (label === 'about' && target === state.currentPage) {
         show(target, { push: false, scroll: true, revealPlaceBody: true });
         return;
       }
-
-      show(target, {
-        push: true,
-        scroll: wantsBody,
-        revealPlaceBody: wantsBody
-      });
+      show(target, { push: true, scroll: wantsBody, revealPlaceBody: wantsBody });
     });
 
     window.addEventListener('popstate', () => {
@@ -837,11 +955,473 @@
       if (prev) {
         prev.addEventListener('load', start, { once: true });
         setTimeout(() => { if (window.marked || !cache.size) start(); }, 0);
-      } else {
-        start();
+      } else start();
+    }
+
+    window.__gaia = { state, inner };
+  })();
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const PAPER_PARS = `
+      uniform float uProgress;
+      uniform float uBend;
+      uniform float uDirection;
+      uniform float uLift;
+      uniform float uPageHeight;
+      uniform vec2 uFold;
+      uniform vec2 uCurl;
+      uniform vec2 uRotation;
+
+      float paperRipple(vec2 p) {
+        return (sin(p.x * 7.2 + p.y * 2.7 + 0.8) * 0.4
+              + sin(p.x * 3.1 - p.y * 4.9) * 0.35
+              + cos(p.x * 13.4 + p.y * 8.1) * 0.12) * 0.012;
+      }
+
+      vec3 paperPosition(vec2 p) {
+        float x = p.x;
+        float y = (p.y - 0.5) * uPageHeight;
+        float along = x * uFold.x + y * uFold.y;
+        float across = -x * uFold.y + y * uFold.x;
+        float distance = max(0.0, along - uCurl.x);
+        float angle = distance / max(uCurl.y, 0.001) * uBend;
+        float sinc = abs(angle) < 0.0001 ? 1.0 : sin(angle) / angle;
+        float versine = abs(angle) < 0.0001 ? 0.0 : (1.0 - cos(angle)) / angle;
+        float curved = along - distance + distance * sinc;
+        vec3 shape = vec3(curved * uFold.x - across * uFold.y,
+                          curved * uFold.y + across * uFold.x,
+                          -uDirection * distance * versine);
+        vec3 result = vec3(shape.x * uRotation.x - shape.z * uRotation.y,
+                           shape.y,
+                           shape.x * uRotation.y + shape.z * uRotation.x);
+        float lift = 0.039 * sin(min(x / 0.145, 1.0) * 1.5707963);
+        lift -= 0.006 * smoothstep(0.145, 0.56, x);
+        lift += 0.006 * smoothstep(0.56, 0.73, x);
+        lift -= 0.012 * smoothstep(0.73, 1.0, x);
+        result.z += (lift + paperRipple(vec2(x, y / max(uPageHeight, 0.001))) * smoothstep(0.0,0.35,x)
+                    * -cos(uProgress * 3.14159265)) * uLift;
+        return result;
+      }
+    `;
+
+    function createPageMaterial(frontTex, uniforms) {
+      const material = new THREE.MeshStandardMaterial({
+        map: frontTex, side: THREE.DoubleSide, roughness: 0.62, metalness: 0.08,
+      });
+      material.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = PAPER_PARS + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <beginnormal_vertex>',
+          `
+          vec3 center = paperPosition(uv);
+          vec3 dx = paperPosition(uv + vec2(0.012, 0.0)) - center;
+          vec3 dy = paperPosition(uv + vec2(0.0, 0.012)) - center;
+          vec3 objectNormal = normalize(cross(dx, dy));
+          `
+        );
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          'vec3 transformed = paperPosition(uv);'
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `
+          #ifdef USE_MAP
+            vec4 ink = texture2D(map, vMapUv);
+            if (!gl_FrontFacing) ink.rgb *= 0.72;
+            diffuseColor *= ink;
+          #endif
+          `
+        );
+      };
+      const depthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide,
+      });
+      depthMaterial.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, uniforms);
+        shader.vertexShader = PAPER_PARS + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          'vec3 transformed = paperPosition(uv);'
+        );
+      };
+      return { material, depth: depthMaterial };
+    }
+
+    const clamp = THREE.MathUtils.clamp;
+    const lerp = THREE.MathUtils.lerp;
+    const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda / dt));
+    const smoothstep01 = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+
+    class FlipBook {
+      constructor(stage, photos, aspect, onChange) {
+        this.stage = stage;
+        this.onChange = onChange;
+        this.photos = photos;
+
+        this.aspect = aspect > 0 ? aspect : 1;
+        this.pageWidth = 1;
+        this.pageHeight = this.pageWidth / this.aspect;
+
+        this.count = photos.length + 1;
+        this.page = 0;
+        this.curl = 0.83;
+
+        this.animations = new Map();
+        this.abort = new AbortController();
+        this.dirty = true;
+
+        this.scene = new THREE.Scene();
+        this.scene.background = null;
+        this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 20);
+        this.camera.position.set(0, 0, 3.2);
+
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        this.renderer.setClearAlpha(0);
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        this.renderer.shadowMap.enabled = true;
+        this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        this.renderer.shadowMap.autoUpdate = false;
+        this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+        this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        this.renderer.toneMappingExposure = 1.1;
+        this.canvas = this.renderer.domElement;
+        stage.appendChild(this.canvas);
+
+        this.group = new THREE.Group();
+        this.group.position.x = -this.pageWidth / 2;
+        this.scene.add(this.group);
+
+        this.scene.add(new THREE.HemisphereLight(0xffffff, 0x9c8b7b, 2));
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 2.6);
+        dirLight.position.set(-3.5, 1.3, 4.1);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.set(2048, 2048);
+        Object.assign(dirLight.shadow.camera, {
+          left: -1.65,
+          right: 1.65,
+          top: this.pageHeight * 1.1,
+          bottom: -this.pageHeight * 1.1,
+          near: 1,
+          far: 8,
+        });
+        dirLight.shadow.radius = 32;
+        this.scene.add(dirLight);
+
+        const shadowCatcher = new THREE.Mesh(
+          new THREE.PlaneGeometry(20, 20),
+          new THREE.ShadowMaterial({ opacity: 0.25 })
+        );
+        shadowCatcher.position.z = -0.015;
+        shadowCatcher.receiveShadow = true;
+        this.scene.add(shadowCatcher);
+
+        const geo = new THREE.PlaneGeometry(1, 1, 128, 128);
+        this.sheets = [];
+
+        for (let i = 0; i < photos.length; i++) {
+          const uniforms = {
+            uProgress:   { value: 0 },
+            uBend:       { value: 0 },
+            uDirection:  { value: 1 },
+            uLift:       { value: 1 },
+            uPageHeight: { value: this.pageHeight },
+            uFold:       { value: new THREE.Vector2(1, 0) },
+            uCurl:       { value: new THREE.Vector2(0, 1) },
+            uRotation:   { value: new THREE.Vector2(1, 0) },
+          };
+          const { material, depth } = createPageMaterial(photos[i], uniforms);
+          const mesh = new THREE.Mesh(geo, material);
+          mesh.customDepthMaterial = depth;
+          mesh.frustumCulled = false;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          this.group.add(mesh);
+          this.sheets.push({
+            mesh, uniforms, progress: 0, angle: 0, angleTarget: 0,
+            arc: 0, arcTarget: 0, direction: 1, directionTarget: 1,
+          });
+        }
+
+        this.ray = new THREE.Raycaster();
+        this.plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+        this.hit = new THREE.Vector3();
+        this.pointerNdc = new THREE.Vector2();
+        this.bindPointer();
+
+        this.resizeObserver = new ResizeObserver(() => this.resize());
+        this.resizeObserver.observe(stage);
+        this.resize();
+
+        this.visible = true;
+        this.intersectionObserver = new IntersectionObserver(([entry]) => {
+          this.visible = entry.isIntersecting;
+          this.updateLoop();
+        });
+        this.intersectionObserver.observe(stage);
+
+        document.addEventListener('visibilitychange', () => this.updateLoop(), {
+          signal: this.abort.signal,
+        });
+
+        this.updateLoop();
+        this.emit();
+      }
+
+      resize() {
+        const rect = this.stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        this.camera.aspect = rect.width / rect.height;
+
+        const margin = 1.25;
+        this.viewHeight = Math.max(
+          this.pageHeight * margin,
+          (this.pageWidth * 2.1) / this.camera.aspect
+        );
+
+        this.camera.fov = 2 * Math.atan(this.viewHeight / 2 / 3.1) * (180 / Math.PI);
+        this.camera.updateProjectionMatrix();
+        this.renderer.setSize(rect.width, rect.height, false);
+        this.dirty = true;
+      }
+
+      updateLoop() {
+        this.previousTime = 0;
+        this.dirty = true;
+        this.renderer.setAnimationLoop(
+          !document.hidden && this.visible ? (t) => this.frame(t) : null
+        );
+      }
+
+      point(e) {
+        const rect = this.canvas.getBoundingClientRect();
+        this.pointerNdc.set(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
+        this.ray.setFromCamera(this.pointerNdc, this.camera);
+        this.ray.ray.intersectPlane(this.plane, this.hit);
+        return { x: this.hit.x - this.group.position.x, y: this.hit.y };
+      }
+
+      curve(sheet, point) {
+        const angleTarget = clamp(
+          -Math.atan2(point.y, Math.abs(point.x) + 0.15) * 0.48, -0.68, 0.68
+        );
+        sheet.angleTarget = angleTarget;
+        sheet.arcTarget = this.curl * (0.94 + Math.abs(point.y) * 0.08);
+      }
+
+      bindPointer() {
+        const halfH = this.pageHeight * 0.5;
+        const yLimitOuter = halfH * 1.5;
+        const yLimitInner = halfH * 1.42;
+        const halfW = this.pageWidth * 1.04;
+
+        const on = (event, fn, opts = {}) =>
+          this.canvas.addEventListener(event, fn, { ...opts, signal: this.abort.signal });
+
+        on('pointerdown', (e) => {
+          if (e.button !== 0 || this.gesture) return;
+          const pt = this.point(e);
+          if (Math.abs(pt.y) > yLimitOuter) return;
+          const forward = pt.x >= 0;
+          if (forward && this.page >= this.photos.length) return;
+          const index = forward ? this.page : this.page - 1;
+          const sheet = this.sheets[index];
+          if (!sheet) return;
+          this.hover = null;
+          this.animations.delete(index);
+          this.curve(sheet, pt);
+          sheet.directionTarget = forward ? 1 : -1;
+          this.gesture = {
+            index, forward, startX: e.clientX, base: sheet.progress,
+            target: sheet.progress, moved: false, speed: 0, pointerId: e.pointerId,
+          };
+          this.canvas.setPointerCapture(e.pointerId);
+          this.dirty = true;
+        });
+
+        on('pointermove', (e) => {
+          const g = this.gesture;
+          if (!g) {
+            if (this.page >= this.photos.length) {
+              const pt = this.point(e);
+              const idx = this.photos.length - 1;
+              this.hover = pt.x < 0 && Math.abs(pt.x) < halfW && Math.abs(pt.y) < yLimitInner ? idx : null;
+              if (this.hover !== null && this.sheets[this.hover]) this.curve(this.sheets[this.hover], pt);
+              return;
+            }
+            const pt = this.point(e);
+            const idx = pt.x >= 0 ? this.page : this.page - 1;
+            this.hover = Math.abs(pt.x) < halfW && Math.abs(pt.y) < yLimitInner && !this.animations.has(idx) ? idx : null;
+            if (this.hover !== null && this.sheets[this.hover]) this.curve(this.sheets[this.hover], pt);
+            return;
+          }
+          if (g.pointerId !== e.pointerId) return;
+          const dx = e.clientX - g.startX;
+          if (Math.abs(dx) > 6) g.moved = true;
+          const rect = this.canvas.getBoundingClientRect();
+          const scale = rect.height / this.viewHeight;
+          g.target = clamp(g.base - dx / (scale * 1.4), 0, 1);
+          this.curve(this.sheets[g.index], this.point(e));
+          this.dirty = true;
+        });
+
+        const finish = (e) => {
+          const g = this.gesture;
+          if (!g || g.pointerId !== e.pointerId) return;
+          this.gesture = null;
+          this.hover = null;
+          if (this.canvas.hasPointerCapture(e.pointerId)) {
+            this.canvas.releasePointerCapture(e.pointerId);
+          }
+          const delta = g.forward ? g.target - g.base : g.base - g.target;
+          const speed = g.forward ? g.speed : -g.speed;
+          const shouldFlip = e.type !== 'pointercancel' &&
+            (!g.moved || delta > 0.18 || speed > 0.7);
+          const dir = shouldFlip ? Number(g.forward) : +!g.forward;
+          if (shouldFlip) {
+            if (g.forward && this.page < this.count - 1) this.page++;
+            else if (!g.forward && this.page > 0) this.page--;
+          }
+          this.animate(g.index, dir, g.speed);
+          this.emit();
+        };
+
+        on('pointerup', finish);
+        on('pointercancel', finish);
+        on('pointerleave', () => { this.hover = null; });
+        on('lostpointercapture', () => {
+          if (!this.gesture) return;
+          const g = this.gesture;
+          this.gesture = null;
+          this.animate(g.index, +!g.forward, 0);
+        });
+      }
+
+      animate(index, to, speed = 0) {
+        const sheet = this.sheets[index];
+        const delta = Math.abs(to - sheet.progress);
+        const duration = Math.max(0.22, 1.05 * Math.sqrt(delta));
+        const launch = delta < 0.001 ? 0
+          : clamp((speed * duration) / (to - sheet.progress), 0, 2.3);
+        this.animations.set(index, {
+          from: sheet.progress, to, start: performance.now(),
+          duration: duration * 1000, launch,
+        });
+        this.dirty = true;
+      }
+
+      turn(dir) {
+        const forward = dir > 0;
+        if (forward && this.page >= this.count - 1) return;
+        if (!forward && this.page <= 0) return;
+        const index = forward ? this.page : this.page - 1;
+        const sheet = this.sheets[index];
+        if (!sheet) return;
+        this.hover = null;
+        sheet.directionTarget = forward ? 1 : -1;
+        this.curve(sheet, { x: 0.9 * this.pageWidth, y: -0.25 * this.pageHeight });
+        this.page += forward ? 1 : -1;
+        this.animate(index, Number(forward));
+        this.emit();
+      }
+
+      emit() { this.onChange?.(this.page, this.count, this.photos.length); }
+
+      frame(time) {
+        const dt = this.previousTime
+          ? Math.min((time - this.previousTime) / 1000, 0.05)
+          : 0.016666666666666666;
+        this.previousTime = time;
+        let animating = this.animations.size > 0 || !!this.gesture;
+
+        for (const [index, anim] of this.animations) {
+          const t = clamp((time - anim.start) / anim.duration, 0, 1);
+          const eased = (t ** 3 - 2 * t ** 2 + t) * anim.launch + smoothstep01(t);
+          this.sheets[index].progress = lerp(anim.from, anim.to, eased);
+          if (t >= 1) { this.animations.delete(index); this.dirty = true; }
+        }
+
+        if (this.gesture) {
+          const sheet = this.sheets[this.gesture.index];
+          const next = damp(sheet.progress, this.gesture.target, dt, 0.12);
+          this.gesture.speed = (next - sheet.progress) / dt;
+          sheet.progress = next;
+        }
+
+        for (let i = 0; i < this.sheets.length; i++) {
+          const sheet = this.sheets[i];
+          if (!this.animations.has(i) && this.gesture?.index !== i) {
+            let target = i < this.page ? 1 : 0;
+            if (i === this.hover) target += (i < this.page ? -1 : 1) * 0.025;
+            if (Math.abs(sheet.progress - target) > 0.00005) {
+              sheet.progress = damp(sheet.progress, target, dt, 0.28);
+              animating = true;
+            } else sheet.progress = target;
+          }
+          for (const [prop, lambda] of [['angle', 0.09], ['arc', 0.1], ['direction', 0.13]]) {
+            const target = sheet[prop + 'Target'];
+            if (Math.abs(sheet[prop] - target) > 0.00005) {
+              sheet[prop] = damp(sheet[prop], target, dt, lambda);
+              animating = true;
+            } else sheet[prop] = target;
+          }
+
+          const progress = sheet.progress;
+          const angle = sheet.angle;
+          const cosA = Math.cos(angle);
+          const sinA = Math.sin(angle);
+          const d = 1 - 0.6885 * Math.sin(Math.abs(angle));
+          const f = 1 - d;
+          const arcAngle = Math.sin(progress * Math.PI) * Math.PI * sheet.arc;
+          const v = Math.max(0, cosA + sinA * (0.6885 * Math.sign(sinA)) - f);
+          const bend = (v / d) * arcAngle;
+          const rotAngle = progress * Math.PI +
+            sheet.direction * v *
+            (Math.abs(bend) < 0.0001 ? 0 : (1 - Math.cos(bend)) / bend) * 0.5;
+
+          const u = sheet.uniforms;
+          u.uProgress.value = progress;
+          u.uDirection.value = sheet.direction;
+          u.uBend.value = bend;
+          u.uLift.value = 1;
+          u.uCurl.value.set(f, d);
+          u.uFold.value.set(cosA, sinA);
+          u.uRotation.value.set(Math.cos(rotAngle), Math.sin(rotAngle));
+          sheet.mesh.position.z = lerp(this.sheets.length - 1 - i, i, progress) * 0.0015;
+        }
+
+        if (animating || this.dirty) {
+          this.renderer.shadowMap.needsUpdate = true;
+          this.renderer.render(this.scene, this.camera);
+          this.dirty = false;
+        }
+      }
+
+      dispose() {
+        this.abort.abort();
+        this.resizeObserver.disconnect();
+        this.intersectionObserver.disconnect();
+        this.renderer.setAnimationLoop(null);
+        this.scene.traverse((obj) => {
+          obj.geometry?.dispose();
+          obj.material?.dispose();
+          obj.customDepthMaterial?.dispose();
+        });
+        this.renderer.dispose();
+        this.canvas.remove();
       }
     }
-  })();
+
+    window.__flipbookReady = Promise.resolve({ FlipBook, THREE });
+    window.dispatchEvent(new Event('flipbook:ready'));
   </script>
 </body>
 </html>
