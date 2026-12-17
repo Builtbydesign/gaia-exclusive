@@ -1,5 +1,5 @@
 ---
-title: nyerere np
+title: Nyerere National Park
 directory: assets/lost-horizons/tents/
 photos:
   - 1p.jpg
