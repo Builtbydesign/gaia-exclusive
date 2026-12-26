@@ -90,39 +90,50 @@
       text-underline-offset: 3px;
     }
 
-    .textbox {
-      position: absolute;
-      top: 20px;
-      right: 20px;
-      z-index: 999;
-      padding: 20px;
-      color: #fff;
-      text-shadow: var(--text-shadow);
-      text-align: right;
-    }
-    .textbox h1 {
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
-      font-weight: 400;
-    }
-    .textbox h2 {
-      font-size: 0.9rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      opacity: 0.85;
-    }
+.textbox {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 999;
+  padding: 20px;
+  color: #fff;
+  text-shadow: var(--text-shadow);
+  text-align: right;
+}
+.textbox h1 {
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  font-weight: 400;
+}
+.textbox h2 {
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
 
-    #subnav, .textbox .nav-list { margin: 0; padding: 0; }
-    #subnav {
-      width: 100%;
-      display: block;
-      margin-top: 10px;
-      text-align: right;
-    }
-    #subnav li {
-      text-indent: 0;
-      list-style: none;
-      padding: 2px 0;
-    }
+#subnav, .textbox .nav-list { margin: 0; padding: 0; }
+#subnav {
+  width: 100%;
+  display: block;
+  margin-top: 10px;
+  text-align: right;
+}
+#subnav li {
+  text-indent: 0;
+  list-style: none;
+  padding: 2px 0;
+}
+#subnav li a {
+ padding: 3px 5px;
+ text-decoration: underline;
+ text-underline-offset: 0.2em;
+ background: rgba(255, 255, 255, 0.2);
+}
+#subnav li a:hover {
+  background: #fff;
+  text-decoration: none;
+  color: #000;
+}
 
     .hero {
       position: relative;
