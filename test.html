@@ -688,7 +688,6 @@
 
   <footer id="footer">&copy; Gaia Exclusive · Private villas &amp; lodges in Tanzania</footer>
 
-
   <script src="js/marked.js" defer></script>
   <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -948,7 +947,7 @@
       }
     }
 
-
+    
     function updateMeta(title, subtitle, imageList) {
       const fullTitle = title && title !== 'Gaia Exclusive'
         ? `${title} · gaia exclusive`
@@ -1296,7 +1295,7 @@
           }
         });
         inner.querySelectorAll('a[href="#"]').forEach(a => {
-          if (/get in touch|contact|inquiry/i.test(a.textContent)) {
+          if (/get in touch|contact|enquire|inquiry/i.test(a.textContent)) {
             a.href = enquireLink.href;
           }
         });
@@ -1336,7 +1335,6 @@
       heroSubtitle.textContent = data.subtitle;
       body.className = page;
       updateMeta(data.title, data.subtitle, data.imageList);
-      updateEnquire(page, data.title);
 
       let placeMeta = null;
       if (meta.type !== 'place' && meta.place) {
