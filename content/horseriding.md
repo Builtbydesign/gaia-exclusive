@@ -16,8 +16,6 @@ image: assets/horse_riding/wide3.jpeg, assets/horse_riding/wide2.jpeg, assets/ho
 
 **IKOMA – ROBANDA, NORTHERN BOUNDARY**
 
-<!-- ![Illustrative map of Serengeti National Park (not to scale)](map2.png) -->
-
 Five minutes from the Ikoma entrance gate, **Nakweni Porini** rides the wildlife management areas that fringe **Serengeti National Park** — open country where **four of the Big Five** roam, **all of the Small Five** hide underfoot and, in season, the **Great Migration** passes on its way south to the breeding grounds or north to the feeding grounds.
 
 
@@ -61,4 +59,4 @@ Five minutes from the Ikoma entrance gate, **Nakweni Porini** rides the wildlife
 A Gaia Exclusive villa on 20 private, rewilded acres bordering Serengeti National Park. Sleeps 8, full board, four-edge infinity pool – and its own stable of six horses, so you ride straight from the door.
 
 
-<div data-gallery="horseriding"></div>
+<div data-gallery="horseriding-pics"></div>
