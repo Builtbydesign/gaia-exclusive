@@ -606,34 +606,7 @@
       line-height: 1.5;
     }
 
-    .enquire-bar {
-      position: fixed;
-      right: 1rem;
-      bottom: 1rem;
-      z-index: 2000;
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-    .enquire-bar a {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0.7rem 1.15rem;
-      background:transparent;
-      color: var(--cta-text);
-      font-size: 0.85rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      text-decoration: none;
-      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
-    }
-    .enquire-bar a:hover { text-decoration: none; filter: brightness(0.95); }
-    @media (max-width: 520px) {
-      .enquire-bar { left: 1rem; right: 1rem; }
-      .enquire-bar a { width: 100%; }
-    }
+
 
     footer {
       display: block;
@@ -715,12 +688,6 @@
 
   <footer id="footer">&copy; Gaia Exclusive · Private villas &amp; lodges in Tanzania</footer>
 
-  <div class="enquire-bar">
-    <a id="enquireLink"
-       href="mailto:enquire@gaia-exclusive.com?subject=Enquiry%20-%20Gaia%20Exclusive">
-      Enquire
-    </a>
-  </div>
 
   <script src="js/marked.js" defer></script>
   <script type="importmap">
@@ -981,13 +948,6 @@
       }
     }
 
-    function updateEnquire(page, title) {
-      const subject = encodeURIComponent(`Enquiry — ${title || page || 'Gaia Exclusive'}`);
-      const bodyText = encodeURIComponent(
-        `Hello,\n\nI am interested in ${title || page}.\n\nDates:\nGuests:\nNotes:\n`
-      );
-      enquireLink.href = `mailto:${ENQUIRE_EMAIL}?subject=${subject}&body=${bodyText}`;
-    }
 
     function updateMeta(title, subtitle, imageList) {
       const fullTitle = title && title !== 'Gaia Exclusive'
@@ -1336,7 +1296,7 @@
           }
         });
         inner.querySelectorAll('a[href="#"]').forEach(a => {
-          if (/get in touch|contact|enquire|inquiry/i.test(a.textContent)) {
+          if (/get in touch|contact|inquiry/i.test(a.textContent)) {
             a.href = enquireLink.href;
           }
         });
