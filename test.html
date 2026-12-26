@@ -193,20 +193,7 @@
       pointer-events: none;
     }
 
-    .hero-scroll-hint {
-      position: absolute;
-      left: 50%;
-      bottom: 56px;
-      transform: translateX(-50%);
-      z-index: 3;
-      font-size: 0.72rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      opacity: 0.75;
-      text-shadow: var(--text-shadow);
-      pointer-events: none;
-      transition: opacity 0.4s ease;
-    }
+
     body.hero-out .hero-scroll-hint,
     body.content-open .hero-scroll-hint { opacity: 0; }
 
@@ -587,7 +574,6 @@
 
   <section class="hero" aria-label="Featured imagery">
     <div class="hero-slides" id="heroSlides"></div>
-    <div class="hero-scroll-hint" id="heroScrollHint">Scroll for details</div>
     <div class="hero-dots" id="heroDots" role="group" aria-label="Slideshow controls"></div>
     <div class="hero-sentinel" id="heroSentinel"></div>
   </section>
