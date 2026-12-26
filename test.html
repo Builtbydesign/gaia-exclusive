@@ -11,6 +11,7 @@
   <meta property="og:description" content="Private villas and lodges in Tanzania — exclusive use, staffed stays from the Serengeti to the coast.">
   <meta property="og:image" content="https://gaia-exclusive.com/assets/ikoma_house/1.jpeg">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://gaia-exclusive.com/">
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="font/Montserrat-Regular.ttf" as="font" type="font/ttf" crossorigin>
 
@@ -75,7 +76,9 @@
       pointer-events: none;
       text-shadow: var(--header-shadow);
     }
-    header a, header ul, .textbox { pointer-events: auto; }
+    header a, header ul, header button, .textbox { pointer-events: auto; }
+
+    #navBackdrop {position: relative; z-index: -1;}
 
     .hero::before {
       content: '';
@@ -87,10 +90,7 @@
       pointer-events: none;
     }
 
-    #logo { display: block; width: 200px; height: 130px; }
-    #logo svg { width: 100%; height: 100%; display: block; }
-
-    #logo { display: block; width: 200px; height: 130px; }
+    #logo { display: block; width: 260px; height: 169px; }
     #logo svg { width: 100%; height: 100%; display: block; }
 
     #logo .ink {
@@ -120,6 +120,32 @@
       }
     }
 
+    .nav-toggle {
+      display: none;
+      margin: 0 0 0 8px;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(255,255,255,0.75);
+      border-radius: 999px;
+      background: rgba(0,0,0,0.35);
+      color: #fff;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      text-shadow: none;
+    }
+    .nav-toggle svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+    .nav-toggle .icon-close { display: none; }
+    body.nav-open .nav-toggle .icon-open { display: none; }
+    body.nav-open .nav-toggle .icon-close { display: block; }
+
     .nav-list {
       list-style: none;
       padding: 8px;
@@ -128,6 +154,15 @@
       width: var(--nav-width);
     }
     .nav-list li { text-indent: 1em; }
+    .nav-list .nav-section {
+      text-indent: 0;
+      margin-top: 0.85rem;
+      padding-top: 0.55rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.55;
+    }
     .nav-list a[aria-current="page"] {
       font-weight: 600;
       text-decoration: underline;
@@ -187,12 +222,22 @@
       height: 100dvh;
       overflow: hidden;
     }
-    @media (max-width: 720px) {
-      .hero { height: 72vh; height: 72dvh; min-height: 420px; }
-      #logo { width: 150px; height: 98px; }
-      .nav-list { font-size: 14px; width: auto; max-width: 55vw; }
-      .textbox { top: 12px; right: 10px; padding: 12px; }
+
+      body.nav-open .site-nav { transform: translateX(0); }
+      .nav-list { font-size: 15px; width: auto; max-width: none; }
+      .textbox { top: 12px; right: 10px; padding: 12px; max-width: min(280px, calc(100vw - 190px)); }
+      .nav-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.45);
+        z-index: 140;
+        pointer-events: auto;
+      }
+      body.nav-open .nav-backdrop { display: block; }
     }
+
+    .nav-backdrop { display: none; }
 
     .hero-slides {
       position: absolute;
@@ -223,7 +268,39 @@
       pointer-events: none;
     }
 
-
+    .hero-scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 56px;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      text-shadow: var(--text-shadow);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .hero-scroll-hint .chevron {
+      width: 18px;
+      height: 18px;
+      border-right: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(45deg);
+      animation: hint-bounce 1.6s ease-in-out infinite;
+    }
+    @keyframes hint-bounce {
+      0%, 100% { transform: rotate(45deg) translate(0, 0); opacity: 0.9; }
+      50% { transform: rotate(45deg) translate(4px, 4px); opacity: 0.45; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-scroll-hint .chevron { animation: none; }
+    }
     body.hero-out .hero-scroll-hint,
     body.content-open .hero-scroll-hint { opacity: 0; }
 
@@ -301,14 +378,6 @@
       width: 200px;
       max-width: 40%;
       padding: 0 1rem 0.75rem 0;
-    }
-    @media (max-width: 520px) {
-      #content-inner img.float-left {
-        float: none;
-        width: 100%;
-        max-width: 100%;
-        padding: 0 0 1rem;
-      }
     }
 
     #content-inner .pagetitle {
@@ -435,6 +504,13 @@
       font-size: 1.05rem;
       color: var(--text);
     }
+    .home-cards .card-blurb {
+      display: block;
+      margin-top: 0.35rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--accent-muted);
+    }
 
     [data-gallery] {
       width: 100vw;
@@ -509,6 +585,7 @@
       z-index: 2;
       pointer-events: none;
     }
+    body.gallery-open .gallery-toolbar { bottom: 4.75rem; }
     .gallery-toolbar button {
       pointer-events: auto;
       min-width: 44px;
@@ -544,8 +621,7 @@
       justify-content: center;
       min-height: 44px;
       padding: 0.7rem 1.15rem;
-      border-radius: 999px;
-      background: var(--cta);
+      background:transparent;
       color: var(--cta-text);
       font-size: 0.85rem;
       letter-spacing: 0.06em;
@@ -573,6 +649,8 @@
 </head>
 <body>
   <a class="skip-link" href="#content">Skip to content</a>
+
+  <div class="nav-backdrop" id="navBackdrop" hidden></div>
 
   <header>
     <a href="#!home" id="homelink" aria-label="Home — Gaia Exclusive">
@@ -602,7 +680,12 @@
       </div>
     </a>
 
-    <nav aria-label="Site">
+<!--     <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="places" aria-label="Open menu">
+      <svg class="icon-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button> -->
+
+    <nav class="site-nav" aria-label="Site" id="siteNav">
       <ul id="places" class="nav-list">
         <li><a href="#!the_fort">The Fort</a></li>
         <li><a href="#!ikoma_house">Ikoma House</a></li>
@@ -648,16 +731,15 @@
   (() => {
     'use strict';
 
-    // Change this if you use a real inbox
     const ENQUIRE_EMAIL = 'enquire@gaia-exclusive.com';
 
     const HOME_CARDS = [
-      { href: '#!the_fort', kicker: 'Arusha', title: 'The Fort' },
-      { href: '#!ikoma_house', kicker: 'Serengeti border', title: 'Ikoma House' },
-      { href: '#!horseriding', kicker: 'Experience', title: 'Horse Safaris' },
-      { href: '#!rubondo_island', kicker: 'Lake Victoria', title: 'Rubondo' },
-      { href: '#!pangani_beach', kicker: 'Coast', title: 'Beach Under Canvas' },
-      { href: '#!beach_villa', kicker: 'Coast', title: 'Swahili Beach Villa' },
+      { href: '#!the_fort', kicker: 'Arusha', title: 'The Fort', blurb: 'Private fort villa near Arusha' },
+      { href: '#!ikoma_house', kicker: 'Serengeti border', title: 'Ikoma House', blurb: 'Exclusive-use house on the park edge' },
+      { href: '#!horseriding', kicker: 'Experience', title: 'Horse Safaris', blurb: 'Guided rides from Ikoma' },
+      { href: '#!rubondo_island', kicker: 'Lake Victoria', title: 'Rubondo', blurb: 'Island camp on Lake Victoria' },
+      { href: '#!pangani_beach', kicker: 'Coast', title: 'Beach Under Canvas', blurb: 'Canvas camps on the Indian Ocean' },
+      { href: '#!beach_villa', kicker: 'Coast', title: 'Swahili Beach Villa', blurb: 'Private villa on the Swahili coast' },
     ];
 
     const $ = id => document.getElementById(id);
@@ -671,6 +753,7 @@
     const subnavEl = $('subnav');
     const placesEl = $('places');
     const enquireLink = $('enquireLink');
+    const navBackdrop = $('navBackdrop');
     const body = document.body;
     const metaDesc = document.querySelector('meta[name="description"]');
     const ogTitle = document.querySelector('meta[property="og:title"]');
@@ -826,6 +909,7 @@
           if (e.key === 'Escape') {
             e.preventDefault();
             state.activeGallerySlot = null;
+            body.classList.remove('gallery-open');
             return;
           }
         }
@@ -943,7 +1027,7 @@
         return entry;
       } catch {
         const entry = {
-          html: parseMarkdown('# 404\n\nPage not found.'),
+          html: parseMarkdown('# Page not found\n\nThat page is not available.\n\n[Back to home](#!home)'),
           title: '404', subtitle: '', imageList: [], meta: {}
         };
         cache.set(page, entry);
@@ -1041,7 +1125,6 @@
     function ensureFlipbook() {
       if (!flipbookModulePromise) {
         flipbookModulePromise = import('./js/flipbook.js').catch(async () => {
-          // Inline fallback
           const THREE = await import('three');
           if (window.__createFlipBook) {
             return { FlipBook: window.__createFlipBook(THREE), THREE };
@@ -1052,7 +1135,6 @@
       return flipbookModulePromise;
     }
 
-    // Prefer in-page FlipBook (defined by module script below) when ready
     function getFlipbookApi() {
       if (window.__flipbookReady) return window.__flipbookReady;
       return ensureFlipbook();
@@ -1096,7 +1178,6 @@
             try {
               const { FlipBook, THREE } = await getFlipbookApi();
 
-              // Cap texture size for performance while keeping aspect of first image
               const maxEdge = 1600;
               let tw = size.width;
               let th = size.height;
@@ -1147,6 +1228,7 @@
               const book = new FlipBook(stage, textures, tw / th, () => {});
               state.galleryBooks.set(slot, book);
               state.activeGallerySlot = slot;
+              body.classList.add('gallery-open');
 
               book.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
               book.renderer.setSize(w, h, false);
@@ -1183,16 +1265,18 @@
       }
       state.galleryBooks.clear();
       state.activeGallerySlot = null;
+      body.classList.remove('gallery-open');
     }
 
     function resolveSubnav(page, meta, placeMeta) {
       const pm = placeMeta || {};
       if (meta.type === 'place') {
-        return { about: meta.about || page, activities: meta.activities || null };
+        return { about: meta.about || page, activities: meta.activities || null, related: null };
       }
       return {
         about: meta.about || pm.about || meta.place || null,
-        activities: meta.activities || pm.activities || null
+        activities: meta.activities || pm.activities || null,
+        related: page === 'horseriding' ? (meta.place || 'ikoma_house') : null
       };
     }
 
@@ -1200,6 +1284,7 @@
       const parts = [];
       if (nav.about) parts.push(`<li><a href="#!${nav.about}">about</a></li>`);
       if (nav.activities) parts.push(`<li><a href="#!${nav.activities}">activities</a></li>`);
+      if (nav.related) parts.push(`<li><a href="#!${nav.related}">Ikoma House</a></li>`);
       subnavEl.innerHTML = parts.join('');
       subnavEl.hidden = !(visible && parts.length);
     }
@@ -1221,7 +1306,9 @@
     function injectHomeCards(html) {
       const cards = HOME_CARDS.map(c =>
         `<a href="${c.href}"><span class="card-kicker">${escapeHtml(c.kicker)}</span>` +
-        `<span class="card-title">${escapeHtml(c.title)}</span></a>`
+        `<span class="card-title">${escapeHtml(c.title)}</span>` +
+        (c.blurb ? `<span class="card-blurb">${escapeHtml(c.blurb)}</span>` : '') +
+        `</a>`
       ).join('');
       return html + `<div class="home-cards">${cards}</div>`;
     }
@@ -1248,7 +1335,6 @@
             img.classList.add('float-left');
           }
         });
-        // Turn dead "#" contact links into enquire
         inner.querySelectorAll('a[href="#"]').forEach(a => {
           if (/get in touch|contact|enquire|inquiry/i.test(a.textContent)) {
             a.href = enquireLink.href;
@@ -1296,20 +1382,19 @@
       if (meta.type !== 'place' && meta.place) {
         placeMeta = (await load(meta.place)).meta || {};
       }
-      // Horse page sits under Ikoma context
       if (page === 'horseriding' && !meta.place) {
         placeMeta = (await load('ikoma_house')).meta || {};
         meta.place = 'ikoma_house';
       }
 
-      const inPlaceContext = meta.type === 'place' || Boolean(meta.place || placeMeta);
+      const inPlaceContext = meta.type === 'place' || Boolean(meta.place || placeMeta) || page === 'horseriding';
       renderSubnav(resolveSubnav(page, meta, placeMeta), inPlaceContext);
       markActivePlace(page, meta);
       buildSlideshow(data.imageList);
 
       const textLen = data.html ? data.html.replace(/<[^>]+>/g, '').trim().length : 0;
       const substantial = textLen > CONTENT_MIN;
-      const open = substantial && (meta.type !== 'place' || revealPlaceBody || page === 'home' || page === 'horseriding');
+      const open = substantial && (meta.type !== 'place' || revealPlaceBody || page === 'home' || page === 'horseriding' || page === '404');
 
       revealContent(data.html, open, page);
 
@@ -1324,7 +1409,7 @@
       e.preventDefault();
       const target = link.getAttribute('href').slice(2);
       const label = link.textContent.trim().toLowerCase();
-      const wantsBody = label === 'about' || label === 'activities' || target === 'home' || target === 'horseriding';
+      const wantsBody = label === 'about' || label === 'activities' || target === 'home' || target === 'horseriding' || label === 'ikoma house';
       if (label === 'about' && target === state.currentPage) {
         show(target, { push: false, scroll: true, revealPlaceBody: true });
         return;
@@ -1353,8 +1438,54 @@
   })();
   </script>
 
-  <!-- FlipBook: loaded with the page but Three.js network cost only hits when import resolves;
-       galleries still normalize mismatched image sizes before creating textures. -->
+  <script>
+  (() => {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inkPaths = document.querySelectorAll('#logo .ink');
+    const textEl = document.getElementById('logo-txt');
+    if (!inkPaths.length || !textEl) return;
+
+    function hidePath(el) {
+      const len = el.getTotalLength();
+      el.style.transition = 'none';
+      el.style.strokeDasharray = `${len} ${len}`;
+      el.style.strokeDashoffset = String(len);
+      return len;
+    }
+
+    function revealPath(el, duration) {
+      void el.getBoundingClientRect();
+      el.style.transition = `stroke-dashoffset ${duration}s ease-in-out`;
+      el.style.strokeDashoffset = '0';
+    }
+
+    function playLogo() {
+      if (reduced) {
+        textEl.classList.add('active');
+        return;
+      }
+      inkPaths.forEach(hidePath);
+      textEl.classList.remove('active');
+      void document.body.offsetWidth;
+
+      let delay = 0;
+      inkPaths.forEach((path, i) => {
+        const dur = i === 0 ? 0.4 : 0.2;
+        setTimeout(() => revealPath(path, dur), delay);
+        delay += dur * 1000;
+      });
+      setTimeout(() => textEl.classList.add('active'), delay + 100);
+    }
+
+    if (document.readyState === 'complete') playLogo();
+    else window.addEventListener('load', playLogo, { once: true });
+
+    document.getElementById('homelink')?.addEventListener('click', () => {
+      setTimeout(playLogo, 0);
+    });
+  })();
+  </script>
+
   <script type="module">
     import * as THREE from 'three';
 
@@ -1818,50 +1949,6 @@
 
     window.__flipbookReady = Promise.resolve({ FlipBook, THREE });
     window.dispatchEvent(new Event('flipbook:ready'));
-
-    (() => {
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const inkPaths = document.querySelectorAll('#logo .ink');
-      const textEl = document.getElementById('logo-txt');
-      if (!inkPaths.length || !textEl) return;
-
-      function hidePath(el) {
-        const len = el.getTotalLength();
-        el.style.transition = 'none';
-        el.style.strokeDasharray = `${len} ${len}`;
-        el.style.strokeDashoffset = String(len);
-        return len;
-      }
-
-      function revealPath(el, duration) {
-        void el.getBoundingClientRect();
-        el.style.transition = `stroke-dashoffset ${duration}s ease-in-out`;
-        el.style.strokeDashoffset = '0';
-      }
-
-      function playLogo() {
-        if (reduced) {
-          textEl.classList.add('active');
-          return;
-        }
-        inkPaths.forEach(hidePath);
-        textEl.classList.remove('active');
-        void document.body.offsetWidth;
-
-        let delay = 0;
-        inkPaths.forEach((path, i) => {
-          const dur = i === 0 ? 0.4 : 0.2;
-          setTimeout(() => revealPath(path, dur), delay);
-          delay += dur * 1000;
-        });
-        setTimeout(() => textEl.classList.add('active'), delay + 100);
-      }
-
-      // Play on first load
-      if (document.readyState === 'complete') playLogo();
-      else window.addEventListener('load', playLogo, { once: true });
-
-    })();
   </script>
 </body>
 </html>
