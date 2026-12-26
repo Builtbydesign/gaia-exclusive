@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>gaia · exclusive</title>
-
+  <meta name="description" content="Private villas and lodges in Tanzania — exclusive use, staffed stays from the Serengeti to the coast.">
+  <meta property="og:site_name" content="Gaia Exclusive">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Gaia Exclusive">
+  <meta property="og:description" content="Private villas and lodges in Tanzania — exclusive use, staffed stays from the Serengeti to the coast.">
+  <meta property="og:image" content="https://gaia-exclusive.com/assets/ikoma_house/1.jpeg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico">
   <link rel="preload" href="font/Montserrat-Regular.ttf" as="font" type="font/ttf" crossorigin>
 
   <style>
@@ -26,16 +33,16 @@
       --nav-width: 240px;
       --space: 1.5rem;
       --ease: 0.6s ease;
+      --cta: #fff;
+      --cta-text: #141414;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     html { scroll-behavior: smooth; }
-
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      .hero-slides .slide,
-      .content { transition: none; }
+      .hero-slides .slide, .content { transition: none; }
     }
 
     html, body {
@@ -48,8 +55,18 @@
     a { color: #fff; text-decoration: none; }
     a:hover { text-decoration: underline; }
     a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
     [hidden] { display: none !important; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 10000;
+      padding: 0.75rem 1rem;
+      background: #fff;
+      color: #000;
+    }
+    .skip-link:focus { left: 1rem; top: 1rem; }
 
     header {
       position: absolute;
@@ -58,9 +75,7 @@
       pointer-events: none;
       text-shadow: var(--header-shadow);
     }
-    header a,
-    header ul,
-    .textbox { pointer-events: auto; }
+    header a, header ul, .textbox { pointer-events: auto; }
 
     .hero::before {
       content: '';
@@ -83,7 +98,15 @@
       width: var(--nav-width);
     }
     .nav-list li { text-indent: 1em; }
-
+    .nav-list .nav-section {
+      text-indent: 0;
+      margin-top: 0.85rem;
+      padding-top: 0.55rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.55;
+    }
     .nav-list a[aria-current="page"] {
       font-weight: 600;
       text-decoration: underline;
@@ -99,13 +122,14 @@
       color: #fff;
       text-shadow: var(--text-shadow);
       text-align: right;
+      max-width: min(420px, calc(100vw - 40px));
     }
     .textbox h1 {
-      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-size: clamp(1.25rem, 4vw, 1.8rem);
       font-weight: 400;
     }
     .textbox h2 {
-      font-size: 0.9rem;
+      font-size: 0.8rem;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       opacity: 0.85;
@@ -123,12 +147,30 @@
       list-style: none;
       padding: 2px 0;
     }
+    #subnav li a {
+      display: inline-block;
+      padding: 6px 10px;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    #subnav li a:hover {
+      background: #fff;
+      text-decoration: none;
+      color: #000;
+    }
 
     .hero {
       position: relative;
       height: 100vh;
       height: 100dvh;
       overflow: hidden;
+    }
+    @media (max-width: 720px) {
+      .hero { height: 72vh; height: 72dvh; min-height: 420px; }
+      #logo { width: 150px; height: 98px; }
+      .nav-list { font-size: 14px; width: auto; max-width: 55vw; }
+      .textbox { top: 12px; right: 10px; padding: 12px; }
     }
 
     .hero-slides {
@@ -160,19 +202,36 @@
       pointer-events: none;
     }
 
+    .hero-scroll-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 56px;
+      transform: translateX(-50%);
+      z-index: 3;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      text-shadow: var(--text-shadow);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    body.hero-out .hero-scroll-hint,
+    body.content-open .hero-scroll-hint { opacity: 0; }
+
     .hero-dots {
       position: absolute;
       left: 50%;
       bottom: 24px;
       transform: translateX(-50%);
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
       z-index: 3;
     }
     .hero-dots.hide { visibility: hidden; pointer-events: none; }
     .hero-dots button {
-      width: 9px; height: 9px;
+      width: 12px; height: 12px;
       padding: 0;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.8);
@@ -182,9 +241,8 @@
     }
     .hero-dots button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
     .hero-dots button.active { background: #fff; }
-
     .hero-dots .hero-toggle {
-      width: 26px; height: 26px;
+      width: 32px; height: 32px;
       margin-left: 6px;
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.8);
@@ -215,7 +273,7 @@
     }
     .content.is-visible {
       max-height: 500vh;
-      padding: 5rem var(--space) 6rem;
+      padding: 4rem var(--space) 5rem;
       overflow: visible;
     }
 
@@ -225,13 +283,11 @@
       margin: 0 auto;
       text-align: left;
     }
-
     #content-inner img {
       display: block;
       max-width: 100%;
       height: auto;
     }
-
     #content-inner img.float-left {
       float: left;
       width: 200px;
@@ -265,7 +321,6 @@
       font-size: clamp(1rem, 5vw, 2rem);
       color: var(--accent-muted);
     }
-
     #content-inner .pagetitle h1 b { color: var(--accent-muted); }
     #content-inner .pagetitle p:first-of-type {
       opacity: 0.55;
@@ -282,7 +337,6 @@
       line-height: 1.35;
       margin: 1.5em 0 0.4em;
     }
-
     #content-inner p { line-height: 1.7; margin: 1em 0 0; }
     #content-inner ul { margin: 1em 0 1em 1.25em; line-height: 1.85; }
     #content-inner a {
@@ -304,7 +358,7 @@
       .nakweni_villa .stats { grid-template-columns: repeat(2, 1fr); }
     }
     .stat { display: flex; flex-direction: column; gap: 2px; }
-    .stat h2 { margin: 0 !important; font-size: 1.05rem; color: var(--accent);}
+    .stat h2 { margin: 0 !important; font-size: 1.05rem; color: var(--accent); }
     .stat p  { margin: 0 !important; font-size: 0.85rem; }
 
     .cols {
@@ -318,83 +372,200 @@
       .cols { grid-template-columns: 1fr; gap: 1.2rem 0; }
     }
 
-[data-gallery] {
-  width: 100vw;
-  max-width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  position: relative;
-  margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
-}
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 2.2rem 0 0;
+      padding: 1rem 0 0;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--accent-muted);
+    }
+    .trust-strip strong {
+      display: block;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 0.15rem;
+    }
+    @media (max-width: 560px) {
+      .trust-strip { grid-template-columns: 1fr; }
+    }
 
-.gallery-placeholder {
-  position: relative;
-  width: 100%;
-  cursor: pointer;
-  overflow: hidden;
-}
-.gallery-placeholder img {
-  position: absolute;
-  top: 0; left: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transform: scale(0.465);
-  transition: all 0.1s ease-in-out;
-}
-.gallery-placeholder.loading img { opacity: 0.45; }
+    .home-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+      margin: 1.75rem 0 0.5rem;
+    }
+    @media (max-width: 560px) {
+      .home-cards { grid-template-columns: 1fr; }
+    }
+    .home-cards a {
+      display: block;
+      padding: 1rem 1.1rem;
+      border: 1px solid rgba(255,255,255,0.18);
+      text-decoration: none;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .home-cards a:hover {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.35);
+      text-decoration: none;
+    }
+    .home-cards .card-kicker {
+      display: block;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.55;
+      margin-bottom: 0.35rem;
+    }
+    .home-cards .card-title {
+      display: block;
+      font-size: 1.05rem;
+      color: var(--text);
+    }
 
-.gallery-placeholder .gallery-hint {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  text-align: center;
-  pointer-events: none;
-  text-shadow: 0 0 9px #000;
-}
+    [data-gallery] {
+      width: 100vw;
+      max-width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      position: relative;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
 
-.gallery-stage {
-  position: relative;   /* was absolute — that caused the overlap */
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  line-height: 0;
-}
-.gallery-stage canvas {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  outline: none;
-  cursor: grab;
-}
-.gallery-stage canvas:active { cursor: grabbing; }
+    .gallery-placeholder {
+      position: relative;
+      width: 100%;
+      cursor: pointer;
+      overflow: hidden;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      display: block;
+      text-align: left;
+    }
+    .gallery-placeholder img {
+      position: absolute;
+      top: 0; left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(0.465);
+      transition: all 0.1s ease-in-out;
+    }
+    .gallery-placeholder.loading img { opacity: 0.45; }
+    .gallery-placeholder .gallery-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 0 4px #000;
+    }
 
-.gallery-error {
-  padding: 1rem;
-  color: var(--accent-muted);
-  font-size: 0.85rem;
-  text-align: center;
-}
-footer {
-  display: block;
-  width: 100%;
-  text-align: center;
-  padding-bottom: 1em;
-  color: #ccc;
-  opacity: 0.6;
-}
-footer.hide {display: none;}
+    .gallery-stage {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      line-height: 0;
+    }
+    .gallery-stage canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+      cursor: grab;
+    }
+    .gallery-stage canvas:active { cursor: grabbing; }
+    .gallery-toolbar {
+      position: absolute;
+      left: 0; right: 0; bottom: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .gallery-toolbar button {
+      pointer-events: auto;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.75);
+      background: rgba(0,0,0,0.4);
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .gallery-error {
+      padding: 1rem;
+      color: var(--accent-muted);
+      font-size: 0.85rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .enquire-bar {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      z-index: 2000;
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .enquire-bar a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0.7rem 1.15rem;
+      border-radius: 999px;
+      background: var(--cta);
+      color: var(--cta-text);
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    }
+    .enquire-bar a:hover { text-decoration: none; filter: brightness(0.95); }
+    @media (max-width: 520px) {
+      .enquire-bar { left: 1rem; right: 1rem; }
+      .enquire-bar a { width: 100%; }
+    }
+
+    footer {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding-bottom: 5rem;
+      color: #ccc;
+      opacity: 0.6;
+      font-size: 0.85rem;
+    }
+    footer.hide { display: none; }
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
   <header>
     <a href="#!home" id="homelink" aria-label="Home — Gaia Exclusive">
       <div id="logo">
@@ -405,13 +576,15 @@ footer.hide {display: none;}
       </div>
     </a>
 
-    <nav aria-label="Properties">
+    <nav aria-label="Site">
       <ul id="places" class="nav-list">
+        <li class="nav-section">Places</li>
         <li><a href="#!the_fort">The Fort</a></li>
         <li><a href="#!ikoma_house">Ikoma House</a></li>
-        <li><a href="#!beach_villa">Swahili Beach Villa</a></li>
-        <li><a href="#!rubondo_island">Rubondo Island Villa</a></li>
+        <li><a href="#!nyerere_np">Lost Horizons: Nyerere</a></li>
+        <li><a href="#!rubondo_island">Lost Horizons: Rubondo</a></li>
         <li><a href="#!pangani_beach">Beach Under Canvas</a></li>
+        <li><a href="#!beach_villa">Swahili Beach Villa</a></li>
       </ul>
     </nav>
   </header>
@@ -424,6 +597,7 @@ footer.hide {display: none;}
 
   <section class="hero" aria-label="Featured imagery">
     <div class="hero-slides" id="heroSlides"></div>
+    <div class="hero-scroll-hint" id="heroScrollHint">Scroll for details</div>
     <div class="hero-dots" id="heroDots" role="group" aria-label="Slideshow controls"></div>
     <div class="hero-sentinel" id="heroSentinel"></div>
   </section>
@@ -432,10 +606,16 @@ footer.hide {display: none;}
     <div id="content-inner"></div>
   </section>
 
-  <footer id="footer">&copy;</footer>
+  <footer id="footer">&copy; Gaia Exclusive · Private villas &amp; lodges in Tanzania</footer>
+
+  <div class="enquire-bar">
+    <a id="enquireLink"
+       href="mailto:enquire@gaia-exclusive.com?subject=Enquiry%20-%20Gaia%20Exclusive">
+      Enquire
+    </a>
+  </div>
 
   <script src="js/marked.js" defer></script>
-
   <script type="importmap">
     { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
   </script>
@@ -443,6 +623,18 @@ footer.hide {display: none;}
   <script>
   (() => {
     'use strict';
+
+    // Change this if you use a real inbox
+    const ENQUIRE_EMAIL = 'enquire@gaia-exclusive.com';
+
+    const HOME_CARDS = [
+      { href: '#!the_fort', kicker: 'Arusha', title: 'The Fort' },
+      { href: '#!ikoma_house', kicker: 'Serengeti border', title: 'Ikoma House' },
+      { href: '#!horseriding', kicker: 'Experience', title: 'Horse Safaris' },
+      { href: '#!rubondo_island', kicker: 'Lake Victoria', title: 'Rubondo' },
+      { href: '#!pangani_beach', kicker: 'Coast', title: 'Beach Under Canvas' },
+      { href: '#!beach_villa', kicker: 'Coast', title: 'Swahili Beach Villa' },
+    ];
 
     const $ = id => document.getElementById(id);
     const pagefooter = $('footer');
@@ -454,7 +646,12 @@ footer.hide {display: none;}
     const heroSubtitle = $('hero-subtitle');
     const subnavEl = $('subnav');
     const placesEl = $('places');
+    const enquireLink = $('enquireLink');
     const body = document.body;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    const ogImage = document.querySelector('meta[property="og:image"]');
 
     const INTERVAL = 6000;
     const CONTENT_MIN = 120;
@@ -472,10 +669,12 @@ footer.hide {display: none;}
       currentPage: null,
       contentOpen: false,
       lastImageKey: '',
-      galleryBooks: new Map()
+      galleryBooks: new Map(),
+      activeGallerySlot: null
     };
 
     const cache = new Map();
+    let flipbookModulePromise = null;
 
     function clearTimer() {
       if (state.timer) { clearInterval(state.timer); state.timer = null; }
@@ -561,8 +760,11 @@ footer.hide {display: none;}
           slide.appendChild(v);
         } else {
           const img = document.createElement('img');
-          img.src = item.src; img.alt = item.alt || '';
-          img.loading = i === 0 ? 'eager' : 'lazy'; img.decoding = 'async';
+          img.src = item.src;
+          img.alt = item.alt || '';
+          img.loading = i === 0 ? 'eager' : 'lazy';
+          img.decoding = 'async';
+          img.fetchPriority = i === 0 ? 'high' : 'auto';
           slide.appendChild(img);
         }
         slidesEl.appendChild(slide); state.slides.push(slide);
@@ -589,13 +791,23 @@ footer.hide {display: none;}
       updateToggleUI(); syncMedia(0); restartTimer();
     }
 
-    window.pauseHero = () => setPaused(true);
-    window.playHero = () => setPaused(false);
-    window.rebuildHeroSlideshow = buildSlideshow;
-
     document.addEventListener('keydown', e => {
-      if (!state.inView || state.slides.length < 2) return;
       if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+
+      if (state.activeGallerySlot) {
+        const book = state.galleryBooks.get(state.activeGallerySlot);
+        if (book) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); book.turn(1); return; }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); book.turn(-1); return; }
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            state.activeGallerySlot = null;
+            return;
+          }
+        }
+      }
+
+      if (!state.inView || state.slides.length < 2) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(state.current + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(state.current - 1); }
     });
@@ -648,9 +860,43 @@ footer.hide {display: none;}
     }
 
     function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c =>
+      return String(s).replace(/[&<>"']/g, c =>
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
       );
+    }
+
+    function absoluteUrl(path) {
+      try {
+        return new URL(path, location.href).href;
+      } catch {
+        return path;
+      }
+    }
+
+    function updateEnquire(page, title) {
+      const subject = encodeURIComponent(`Enquiry — ${title || page || 'Gaia Exclusive'}`);
+      const bodyText = encodeURIComponent(
+        `Hello,\n\nI am interested in ${title || page}.\n\nDates:\nGuests:\nNotes:\n`
+      );
+      enquireLink.href = `mailto:${ENQUIRE_EMAIL}?subject=${subject}&body=${bodyText}`;
+    }
+
+    function updateMeta(title, subtitle, imageList) {
+      const fullTitle = title && title !== 'Gaia Exclusive'
+        ? `${title} · gaia exclusive`
+        : 'gaia · exclusive';
+      document.title = fullTitle;
+
+      const desc = subtitle
+        ? `${title} — ${subtitle}. Private villas and lodges in Tanzania.`
+        : 'Private villas and lodges in Tanzania — exclusive use, staffed stays from the Serengeti to the coast.';
+
+      if (metaDesc) metaDesc.setAttribute('content', desc);
+      if (ogTitle) ogTitle.setAttribute('content', fullTitle);
+      if (ogDesc) ogDesc.setAttribute('content', desc);
+
+      const img = (imageList && imageList[0] && imageList[0].src) || 'assets/ikoma_house/1.jpeg';
+      if (ogImage) ogImage.setAttribute('content', absoluteUrl(img));
     }
 
     async function load(page) {
@@ -663,7 +909,11 @@ footer.hide {display: none;}
         const html = parseMarkdown(body);
         const imageList = (meta.image || '')
           .split(',').map(s => s.trim()).filter(Boolean)
-          .map(src => ({ src, type: /\.(mp4|webm|ogg)(\?|$)/i.test(src) ? 'video' : 'image' }));
+          .map(src => ({
+            src,
+            alt: meta.title || page,
+            type: /\.(mp4|webm|ogg)(\?|$)/i.test(src) ? 'video' : 'image'
+          }));
         const entry = { html, title: meta.title || page, subtitle: meta.subtitle || '', imageList, meta };
         cache.set(page, entry);
         return entry;
@@ -709,22 +959,54 @@ footer.hide {display: none;}
       return { title: meta.title || slug, directory: dir, photos };
     }
 
-    function probeImage(url) {
+    function loadHtmlImage(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        img.decoding = 'async';
         img.onload = () => {
           if (!img.naturalWidth || !img.naturalHeight) {
-            reject(new Error(`Image has zero dimensions: ${url}`)); return;
+            reject(new Error(`Image has zero dimensions: ${url}`));
+            return;
           }
-          resolve({
-            width: img.naturalWidth,
-            height: img.naturalHeight,
-            aspect: img.naturalWidth / img.naturalHeight
-          });
+          resolve(img);
         };
         img.onerror = () => reject(new Error(`Could not load image: ${url}`));
         img.src = url;
       });
+    }
+
+    function probeImage(url) {
+      return loadHtmlImage(url).then(img => ({
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        aspect: img.naturalWidth / img.naturalHeight,
+        img
+      }));
+    }
+
+    function coverDraw(ctx, img, tw, th) {
+      const scale = Math.max(tw / img.naturalWidth, th / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      const x = (tw - w) / 2;
+      const y = (th - h) / 2;
+      ctx.fillStyle = '#111';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.drawImage(img, x, y, w, h);
+    }
+
+    async function imageToNormalizedTexture(THREE, url, targetW, targetH) {
+      const img = await loadHtmlImage(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d', { alpha: false });
+      coverDraw(ctx, img, targetW, targetH);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      tex.needsUpdate = true;
+      return tex;
     }
 
     function measureWidth(el) {
@@ -732,11 +1014,29 @@ footer.hide {display: none;}
       return rect.width || el.clientWidth || (inner.clientWidth || 680);
     }
 
+    function ensureFlipbook() {
+      if (!flipbookModulePromise) {
+        flipbookModulePromise = import('./js/flipbook.js').catch(async () => {
+          // Inline fallback: load three and use window helper if present
+          const THREE = await import('three');
+          if (window.__createFlipBook) {
+            return { FlipBook: window.__createFlipBook(THREE), THREE };
+          }
+          throw new Error('Flipbook module missing. Keep the FlipBook script on the page.');
+        });
+      }
+      return flipbookModulePromise;
+    }
+
+    // Prefer in-page FlipBook (defined by module script below) when ready
+    function getFlipbookApi() {
+      if (window.__flipbookReady) return window.__flipbookReady;
+      return ensureFlipbook();
+    }
+
     async function mountGallerySlots(root = inner) {
       const slots = root.querySelectorAll('[data-gallery]');
       if (!slots.length) return;
-
-      const { FlipBook, THREE } = await window.__flipbookReady;
 
       for (const slot of slots) {
         if (slot._galleryMounted) continue;
@@ -753,11 +1053,13 @@ footer.hide {display: none;}
           const width = measureWidth(slot);
           const height = Math.max(1, Math.round(width * (size.height / size.width)));
 
-          const placeholder = document.createElement('div');
+          const placeholder = document.createElement('button');
+          placeholder.type = 'button';
           placeholder.className = 'gallery-placeholder';
           placeholder.style.height = height + 'px';
+          placeholder.setAttribute('aria-label', `Open gallery: ${gallery.title}`);
           placeholder.innerHTML =
-            `<img src="${firstUrl}" alt="${gallery.title}" loading="lazy" decoding="async">` +
+            `<img src="${firstUrl}" alt="${escapeHtml(gallery.title)}" loading="lazy" decoding="async">` +
             `<span class="gallery-hint">Open gallery</span>`;
           slot.replaceChildren(placeholder);
 
@@ -765,57 +1067,88 @@ footer.hide {display: none;}
             const hint = placeholder.querySelector('.gallery-hint');
             if (hint) hint.textContent = 'Loading…';
             placeholder.classList.add('loading');
+            placeholder.disabled = true;
 
             try {
-              const loader = new THREE.TextureLoader();
-              const textures = [];
-              for (const file of gallery.photos) {
-                const tex = await loader.loadAsync(gallery.directory + file);
-                tex.colorSpace = THREE.SRGBColorSpace;
-                tex.anisotropy = 8;
-                textures.push(tex);
+              const { FlipBook, THREE } = await getFlipbookApi();
+
+              // Cap texture size for performance while keeping aspect of first image
+              const maxEdge = 1600;
+              let tw = size.width;
+              let th = size.height;
+              const edge = Math.max(tw, th);
+              if (edge > maxEdge) {
+                const s = maxEdge / edge;
+                tw = Math.max(1, Math.round(tw * s));
+                th = Math.max(1, Math.round(th * s));
               }
 
-              if (textures.length > 1) {
-                const w0 = textures[0].image.width;
-                const h0 = textures[0].image.height;
-                for (let i = 1; i < textures.length; i++) {
-                  const im = textures[i].image;
-                  if (im.width !== w0 || im.height !== h0) {
-                    throw new Error(
-                      `Image size mismatch in "${slug}": "${gallery.photos[i]}" is ${im.width}×${im.height}, expected ${w0}×${h0}`
-                    );
-                  }
+              const textures = [];
+              const failures = [];
+              for (const file of gallery.photos) {
+                const url = gallery.directory + file;
+                try {
+                  textures.push(await imageToNormalizedTexture(THREE, url, tw, th));
+                } catch (err) {
+                  failures.push(`${file}: ${err.message || err}`);
                 }
+              }
+
+              if (!textures.length) {
+                throw new Error(
+                  `No images could be loaded for "${slug}".` +
+                  (failures.length ? ` ${failures[0]}` : '')
+                );
               }
 
               const stage = document.createElement('div');
               stage.className = 'gallery-stage';
+              stage.tabIndex = 0;
+              stage.setAttribute('role', 'region');
+              stage.setAttribute('aria-label', `${gallery.title} photo gallery`);
 
               const w = measureWidth(slot);
-              const h = Math.max(1, Math.round(w * (size.height / size.width)));
+              const h = Math.max(1, Math.round(w * (th / tw)));
               stage.style.height = h + 'px';
 
-              slot.replaceChildren(stage);
+              const toolbar = document.createElement('div');
+              toolbar.className = 'gallery-toolbar';
+              toolbar.innerHTML =
+                `<button type="button" aria-label="Previous page">‹</button>` +
+                `<button type="button" aria-label="Next page">›</button>`;
 
-              const book = new FlipBook(stage, textures, size.aspect, () => {});
+              slot.replaceChildren(stage);
+              stage.appendChild(toolbar);
+
+              const book = new FlipBook(stage, textures, tw / th, () => {});
               state.galleryBooks.set(slot, book);
+              state.activeGallerySlot = slot;
 
               book.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
               book.renderer.setSize(w, h, false);
               book.canvas.style.width = '100%';
               book.canvas.style.height = '100%';
               book.dirty = true;
-
               requestAnimationFrame(() => book.resize());
+
+              const [prevBtn, nextBtn] = toolbar.querySelectorAll('button');
+              prevBtn.addEventListener('click', () => book.turn(-1));
+              nextBtn.addEventListener('click', () => book.turn(1));
+              stage.focus({ preventScroll: true });
+
+              if (failures.length) {
+                console.warn(`Gallery "${slug}" skipped some images:`, failures);
+              }
             } catch (err) {
               console.error(`Gallery "${slug}" failed:`, err);
-              slot.innerHTML = `<div class="gallery-error">Could not load gallery "${slug}".</div>`;
+              slot.innerHTML =
+                `<div class="gallery-error">Could not load gallery “${escapeHtml(slug)}”.<br>${escapeHtml(err.message || err)}</div>`;
             }
           }, { once: true });
         } catch (err) {
           console.error(`Gallery "${slug}" failed:`, err);
-          slot.innerHTML = `<div class="gallery-error">Could not load gallery "${slug}".</div>`;
+          slot.innerHTML =
+            `<div class="gallery-error">Could not load gallery “${escapeHtml(slug)}”.<br>${escapeHtml(err.message || err)}</div>`;
         }
       }
     }
@@ -825,6 +1158,7 @@ footer.hide {display: none;}
         try { book.dispose(); } catch {}
       }
       state.galleryBooks.clear();
+      state.activeGallerySlot = null;
     }
 
     function resolveSubnav(page, meta, placeMeta) {
@@ -833,7 +1167,7 @@ footer.hide {display: none;}
         return { about: meta.about || page, activities: meta.activities || null };
       }
       return {
-        about: meta.about || pm.about || null,
+        about: meta.about || pm.about || meta.place || null,
         activities: meta.activities || pm.activities || null
       };
     }
@@ -848,36 +1182,63 @@ footer.hide {display: none;}
 
     function markActivePlace(page, meta) {
       const place = meta.type === 'place' ? page : (meta.place || null);
+      const activity = page === 'horseriding' ? 'horseriding' : null;
       placesEl.querySelectorAll('a').forEach(a => {
         const href = a.getAttribute('href');
-        const isActive = place && href === `#!${place}`;
+        const isActive =
+          (place && href === `#!${place}`) ||
+          (activity && href === `#!${activity}`) ||
+          href === `#!${page}`;
         if (isActive) a.setAttribute('aria-current', 'page');
         else a.removeAttribute('aria-current');
       });
     }
 
-    function setDocumentTitle(title) {
-      document.title = title && title !== 'Gaia Exclusive'
-        ? `${title} · gaia exclusive` : 'gaia · exclusive';
+    function injectHomeCards(html) {
+      const cards = HOME_CARDS.map(c =>
+        `<a href="${c.href}"><span class="card-kicker">${escapeHtml(c.kicker)}</span>` +
+        `<span class="card-title">${escapeHtml(c.title)}</span></a>`
+      ).join('');
+      return html + `<div class="home-cards">${cards}</div>`;
     }
 
-    function revealContent(html, open) {
+    function injectTrustStrip(html) {
+      return html + `
+        <div class="trust-strip" aria-label="Stay highlights">
+          <div><strong>Exclusive use</strong>One party at a time at private villas</div>
+          <div><strong>Staffed stays</strong>Private chef, host and house team</div>
+          <div><strong>Tanzania</strong>Serengeti edge to Indian Ocean coast</div>
+        </div>`;
+    }
+
+    function revealContent(html, open, page) {
       disposeGalleryBooks();
 
       if (open) {
-        inner.innerHTML = html;
+        let out = html;
+        if (page === 'home') out = injectHomeCards(out);
+        if (page !== 'home') out = injectTrustStrip(out);
+        inner.innerHTML = out;
         inner.querySelectorAll('img').forEach(img => {
           if (img.getAttribute('align') === 'left' && !img.classList.contains('float-left')) {
             img.classList.add('float-left');
           }
         });
+        // Turn dead "#" contact links into enquire
+        inner.querySelectorAll('a[href="#"]').forEach(a => {
+          if (/get in touch|contact|enquire|inquiry/i.test(a.textContent)) {
+            a.href = enquireLink.href;
+          }
+        });
         contentEl.classList.add('is-visible');
+        body.classList.add('content-open');
         state.contentOpen = true;
         mountGallerySlots(inner);
         pagefooter.classList = '';
       } else {
         inner.innerHTML = '';
         contentEl.classList.remove('is-visible');
+        body.classList.remove('content-open');
         state.contentOpen = false;
         pagefooter.classList = 'hide';
       }
@@ -904,11 +1265,17 @@ footer.hide {display: none;}
       heroTitle.textContent = data.title;
       heroSubtitle.textContent = data.subtitle;
       body.className = page;
-      setDocumentTitle(data.title);
+      updateMeta(data.title, data.subtitle, data.imageList);
+      updateEnquire(page, data.title);
 
       let placeMeta = null;
       if (meta.type !== 'place' && meta.place) {
         placeMeta = (await load(meta.place)).meta || {};
+      }
+      // Horse page sits under Ikoma context
+      if (page === 'horseriding' && !meta.place) {
+        placeMeta = (await load('ikoma_house')).meta || {};
+        meta.place = 'ikoma_house';
       }
 
       const inPlaceContext = meta.type === 'place' || Boolean(meta.place || placeMeta);
@@ -918,9 +1285,9 @@ footer.hide {display: none;}
 
       const textLen = data.html ? data.html.replace(/<[^>]+>/g, '').trim().length : 0;
       const substantial = textLen > CONTENT_MIN;
-      const open = substantial && (meta.type !== 'place' || revealPlaceBody);
+      const open = substantial && (meta.type !== 'place' || revealPlaceBody || page === 'home' || page === 'horseriding');
 
-      revealContent(data.html, open);
+      revealContent(data.html, open, page);
 
       if (!open) window.scrollTo(0, 0);
       if (push) history.pushState(null, '', `#!${page}`);
@@ -933,7 +1300,7 @@ footer.hide {display: none;}
       e.preventDefault();
       const target = link.getAttribute('href').slice(2);
       const label = link.textContent.trim().toLowerCase();
-      const wantsBody = label === 'about' || label === 'activities';
+      const wantsBody = label === 'about' || label === 'activities' || target === 'home' || target === 'horseriding';
       if (label === 'about' && target === state.currentPage) {
         show(target, { push: false, scroll: true, revealPlaceBody: true });
         return;
@@ -962,6 +1329,8 @@ footer.hide {display: none;}
   })();
   </script>
 
+  <!-- FlipBook: loaded with the page but Three.js network cost only hits when import resolves;
+       galleries still normalize mismatched image sizes before creating textures. -->
   <script type="module">
     import * as THREE from 'three';
 
@@ -1412,7 +1781,10 @@ footer.hide {display: none;}
         this.renderer.setAnimationLoop(null);
         this.scene.traverse((obj) => {
           obj.geometry?.dispose();
-          obj.material?.dispose();
+          if (obj.material) {
+            if (obj.material.map) obj.material.map.dispose();
+            obj.material.dispose();
+          }
           obj.customDepthMaterial?.dispose();
         });
         this.renderer.dispose();
